@@ -58,7 +58,8 @@
     $('gate').hidden = false;
     $('board').hidden = true;
     $('lockBtn').hidden = true;
-    $('passInput').focus();
+    window.scrollTo(0, 0);
+    try { $('passInput').focus({ preventScroll: true }); } catch (e) { $('passInput').focus(); }
   }
 
   function alreadyUnlocked() {
@@ -116,8 +117,6 @@
     $('gateKakao').textContent = d.links.kakaoLabel;
     $('footKakao').href = d.links.kakao;
     $('footKakao').textContent = d.links.kakaoLabel;
-    $('footBlog').href = d.links.blog;
-    $('footBlog').textContent = d.links.blogLabel;
     $('heroKicker').textContent = d.site.updated + ' 기준';
     $('heroCount').textContent = n;
     $('heroDate').textContent = d.site.updated;
@@ -446,8 +445,7 @@
     ctx.textAlign = 'right';
     ctx.fillStyle = '#94A3B8';
     ctx.font = '600 17px ' + FONT;
-    ctx.fillText(d.links.blog.replace(/^https?:\/\//, ''), W - pad, fy + 32);
-    ctx.fillText('기준일 ' + d.site.updated, W - pad, fy + 58);
+    ctx.fillText('기준일 ' + d.site.updated, W - pad, fy + 32);
     ctx.textAlign = 'left';
 
     return canvas;
