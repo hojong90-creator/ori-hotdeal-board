@@ -323,6 +323,15 @@ header.top {
 .save-row { margin-top: 16px; display: flex; flex-direction: column; align-items: center; }
 .save-note { margin: 9px 0 0; text-align: center; font-size: 11.5px; color: var(--ink-3); }
 
+/* 기준표 상단 액션: 이미지 저장과 18품목 펼치기 버튼을 나란히 */
+.table-actions { display: flex; align-items: stretch; gap: 8px; margin: 2px 0 14px; }
+.table-actions .btn {
+  flex: 1 1 0; min-width: 0;
+  padding: 14px 10px; font-size: 14px; white-space: nowrap;
+}
+.table-actions .btn-ghost { color: var(--ink-2); }
+.table-body[hidden] { display: none; }
+
 /* deals */
 .deals { display: flex; flex-direction: column; gap: 10px; }
 .deal {

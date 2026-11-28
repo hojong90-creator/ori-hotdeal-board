@@ -91,19 +91,23 @@
         <p class="section-note" id="itemCount"></p>
       </div>
 
-      <div class="controls">
-        <div class="search-box">
-          <svg class="search-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><line x1="13.5" y1="13.5" x2="17" y2="17"></line></svg>
-          <input id="searchInput" type="search" placeholder="품목 검색 (휴지, 세제, 쌀)" aria-label="품목 검색">
-        </div>
-        <div class="chips" id="chips" role="group" aria-label="카테고리 필터"></div>
+      <div class="table-actions">
+        <button class="btn btn-save btn-fit" id="saveImgBtn" type="button">기준표 이미지 저장</button>
+        <button class="btn btn-ghost btn-fit" id="toggleItemsBtn" type="button" aria-expanded="false" aria-controls="priceList">18품목 전체 보기</button>
       </div>
 
-      <div class="items" id="items"></div>
-      <div class="empty" id="itemsEmpty" hidden>검색 결과가 없습니다. 다른 단어로 찾아보세요.</div>
+      <!-- 18품목 리스트는 처음에는 접어 두고, 위 버튼으로 펼칩니다 -->
+      <div class="table-body" id="priceList" hidden>
+        <div class="controls">
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><line x1="13.5" y1="13.5" x2="17" y2="17"></line></svg>
+            <input id="searchInput" type="search" placeholder="품목 검색 (휴지, 세제, 쌀)" aria-label="품목 검색">
+          </div>
+          <div class="chips" id="chips" role="group" aria-label="카테고리 필터"></div>
+        </div>
 
-      <div class="save-row">
-        <button class="btn btn-save btn-fit" id="saveImgBtn" type="button">기준표 이미지 저장</button>
+        <div class="items" id="items"></div>
+        <div class="empty" id="itemsEmpty" hidden>검색 결과가 없습니다. 다른 단어로 찾아보세요.</div>
       </div>
     </section>
 

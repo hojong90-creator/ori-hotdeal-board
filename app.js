@@ -266,6 +266,30 @@
     });
   }
 
+  /* ---------------- 18품목 기준가표 펼치기 / 접기 ---------------- */
+  function itemCountText() {
+    return (state.data && state.data.items ? state.data.items.length : 18) + '품목 전체 보기';
+  }
+
+  function setTableOpen(open) {
+    var panel = $('priceList');
+    var btn = $('toggleItemsBtn');
+    if (!panel || !btn) return;
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? '접기' : itemCountText();
+    if (!open) {
+      var top = btn.getBoundingClientRect().top;
+      if (top < 8) {
+        try { btn.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { btn.scrollIntoView(); }
+      }
+    }
+  }
+
+  function toggleTable() {
+    setTableOpen(!!$('priceList').hidden);
+  }
+
   /* ---------------- canvas poster (3열 바둑판) ---------------- */
   var FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
 
@@ -450,6 +474,36 @@
     return canvas;
   }
 
+  function canvasToBlob(canvas) {
+    return new Promise(function (resolve, reject) {
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (blob) resolve(blob);
+          else reject(new Error('빈 이미지'));
+        }, 'image/png');
+        return;
+      }
+      // toBlob 이 없는 예전 브라우저용 대체 경로
+      try {
+        var dataUrl = canvas.toDataURL('image/png');
+        var bin = atob(dataUrl.split(',')[1]);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        resolve(new Blob([bytes], { type: 'image/png' }));
+      } catch (e) { reject(e); }
+    });
+  }
+
+  // 기준일(2026.11)을 파일명에 쓰는 형태(2026_11)로 바꿉니다
+  function posterFileName(updated) {
+    var stamp = String(updated == null ? '' : updated).trim()
+      .replace(/[\s.]+/g, '_')
+      .replace(/[\\/:*?"<>|]/g, '')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '');
+    return '오리아빠_생필품_기준가표' + (stamp ? '_' + stamp : '') + '.png';
+  }
+
   function saveImage() {
     var d = state.data;
     var btn = $('saveImgBtn');
@@ -458,15 +512,24 @@
     Promise.all([ensureFonts(), loadImage('assets/ori-mascot.png')])
       .then(function (r) {
         var canvas = buildPoster(r[1]);
-        var url = canvas.toDataURL('image/png');
+        return canvasToBlob(canvas);
+      })
+      .then(function (blob) {
+        // base64 data URL 대신 Blob URL 로 내려받아야 모바일 브라우저에서도 파일명이 유지됩니다
+        var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = '오리아빠_생필품_기준가표_시즌' + d.site.season + '.png';
+        a.download = posterFileName(d.site.updated);
+        a.rel = 'noopener';
+        a.style.display = 'none';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
+        // 다운로드가 시작될 시간을 넉넉히 주고 나서 해제합니다
+        setTimeout(function () {
+          if (URL.revokeObjectURL) URL.revokeObjectURL(url);
+        }, 30000);
         toast('기준표 이미지를 저장했습니다');
-        window.__lastPoster = url;
       })
       .catch(function () {
         toast('이미지를 만들지 못했습니다. 브라우저를 최신으로 업데이트해 주세요.');
@@ -671,6 +734,8 @@
         renderItems();
       });
       $('saveImgBtn').addEventListener('click', saveImage);
+      $('toggleItemsBtn').addEventListener('click', toggleTable);
+      setTableOpen(false);
     }).catch(function () {
       document.body.innerHTML =
         '<div style="padding:40px 22px;font-family:sans-serif;line-height:1.7">' +
