@@ -120,7 +120,7 @@
     $('heroKicker').textContent = d.site.updated + ' 기준';
     $('heroCount').textContent = n;
     $('heroDate').textContent = d.site.updated;
-    $('heroSub').textContent = '생필품 ' + n + '품목, 쿠팡 판매가 평균 기준.';
+    $('heroSub').textContent = '생필품 ' + n + '품목, 생활가전 ' + ((d.appliances && d.appliances.items) || []).length + '품목. 쿠팡 판매가 기준.';
     $('disclaimer').textContent = d.footer.disclaimer;
     $('footBrand').textContent = d.site.title + ' 시즌 ' + d.site.season;
     document.title = d.site.subtitle + ' | ' + d.site.title;
@@ -603,8 +603,7 @@
     return String(q) + unit;
   }
 
-  function householdRows(tab) {
-    return state.data.items.map(function (item) {
+  function householdRows(tab) {    return state.data.items.map(function (item) {
       var q = Number(tab.qty[String(item.id)] || 0);
       var b = savingBasis(item);
       var reg = b.reg * q;
@@ -620,6 +619,23 @@
     });
   }
 
+  function applianceRows(tab) {
+    var box = state.data.appliances;
+    if (!box || !box.items) return [];
+    var picks = tab.appliances || {};
+    var out = [];
+    box.items.forEach(function (ap) {
+      var q = Number(picks[ap.id] || 0);
+      if (!q) return;
+      out.push({
+        ap: ap,
+        q: q,
+        cut: Math.round((ap.regularPriceNum - ap.refPriceNum) * q)
+      });
+    });
+    return out;
+  }
+
   function renderHouseholdPanel() {
     var h = state.data.households;
     if (!h) return;
@@ -632,6 +648,10 @@
     var month = bought.reduce(function (s, r) { return s + r.cut; }, 0);
     var year = month * 12;
 
+    var apRows = applianceRows(tab);
+    var apYear = apRows.reduce(function (s, r) { return s + r.cut; }, 0);
+    var total = year + apYear;
+
     function rowHtml(r) {
       return '<div class="hh-tr' + (r.q ? '' : ' is-off') + '">' +
         '<div class="hh-name">' + esc(r.item.name) +
@@ -642,19 +662,43 @@
         '</div>';
     }
 
+    function apRowHtml(r) {
+      return '<div class="hh-tr">' +
+        '<div class="hh-name">' + esc(r.ap.name) +
+          '<span class="hh-sub">' + esc(r.ap.model) + '</span>' +
+          '<span class="hh-sub">평균 ' + wonText(r.ap.regularPriceNum) + ', 최저 ' + wonText(r.ap.refPriceNum) + '</span>' +
+        '</div>' +
+        '<span class="hh-qty">' + qtyLabel(r.q, '대') + '</span>' +
+        '<span class="hh-cut">' + wonText(r.cut) + '</span>' +
+        '</div>';
+    }
+
+    var apBox = apRows.length
+      ? '<div class="hh-table-cap">' + esc(state.data.appliances.caption) + '</div>' +
+        '<div class="hh-table hh-table-ap" aria-label="생활가전 절약 계산">' +
+          '<div class="hh-tr hh-head-row"><span>생활가전</span><span>1년</span><span>절약</span></div>' +
+          apRows.map(apRowHtml).join('') +
+        '</div>'
+      : '';
+
     $('hhPanel').setAttribute('aria-labelledby', 'hh-tab-' + tab.id);
     $('hhPanel').innerHTML =
+      '<div class="hh-total">' +
+        '<span class="hh-total-cap">총 연간 절약</span>' +
+        '<strong class="hh-total-val">' + wonText(total) + '</strong>' +
+      '</div>' +
       '<div class="hh-save">' +
-        '<div class="save-cell"><span class="save-cap">한 달 절약</span>' +
-          '<strong class="save-val">' + wonText(month) + '</strong></div>' +
-        '<div class="save-cell is-year"><span class="save-cap">1년 절약</span>' +
+        '<div class="save-cell"><span class="save-cap">생필품 1년</span>' +
           '<strong class="save-val">' + wonText(year) + '</strong></div>' +
+        '<div class="save-cell"><span class="save-cap">생활가전 1년</span>' +
+          '<strong class="save-val">' + wonText(apYear) + '</strong></div>' +
       '</div>' +
       '<div class="hh-table" aria-label="품목별 절약 계산">' +
         '<div class="hh-tr hh-head-row"><span>품목</span><span>한 달</span><span>절약</span></div>' +
         bought.map(rowHtml).join('') +
         skipped.map(rowHtml).join('') +
-      '</div>';
+      '</div>' +
+      apBox;
   }
 
   function selectHousehold(i) {

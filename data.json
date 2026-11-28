@@ -488,6 +488,9 @@
       {
         "id": "single",
         "label": "1인 자취",
+        "appliances": {
+          "purifier": 1
+        },
         "qty": {
           "1": 0.5,
           "2": 0.5,
@@ -512,6 +515,10 @@
       {
         "id": "couple",
         "label": "2인 부부",
+        "appliances": {
+          "cordless": 1,
+          "dryer": 1
+        },
         "qty": {
           "1": 1,
           "2": 1,
@@ -536,6 +543,10 @@
       {
         "id": "baby",
         "label": "영유아 육아",
+        "appliances": {
+          "purifier": 1,
+          "disposer": 1
+        },
         "qty": {
           "1": 1.5,
           "2": 2,
@@ -560,6 +571,10 @@
       {
         "id": "family",
         "label": "3~4인 가족(4050)",
+        "appliances": {
+          "robot": 1,
+          "cordless": 1
+        },
         "qty": {
           "1": 2.5,
           "2": 2,
@@ -580,6 +595,66 @@
           "17": 2,
           "18": 1
         }
+      }
+    ]
+  },
+  "appliances": {
+    "caption": "쿠팡 3주 평균가, 역대 최저가",
+    "items": [
+      {
+        "id": "robot",
+        "name": "로봇청소기",
+        "model": "드리미 L40s Pro Ultra",
+        "spec": "올인원 물걸레 스테이션, 화이트",
+        "regularPriceNum": 619475,
+        "refPriceNum": 581470,
+        "currentPriceNum": 629000,
+        "checkedAt": "2026-11-28",
+        "source": "https://www.lowchart.com/8847758208-25790686999"
+      },
+      {
+        "id": "purifier",
+        "name": "공기청정기",
+        "model": "삼성 블루스카이 3100",
+        "spec": "AP70F03102RTD, 33.1㎡, 그레이지",
+        "regularPriceNum": 199392,
+        "refPriceNum": 176050,
+        "currentPriceNum": 201750,
+        "checkedAt": "2026-11-29",
+        "source": "https://www.lowchart.com/8707431315-25287307866"
+      },
+      {
+        "id": "cordless",
+        "name": "무선청소기",
+        "model": "LG 코드제로 A5",
+        "spec": "AS520HA, 스틱청소기, 에센스 화이트",
+        "regularPriceNum": 367350,
+        "refPriceNum": 323490,
+        "currentPriceNum": 382610,
+        "checkedAt": "2026-11-29",
+        "source": "https://www.lowchart.com/8703379509-25287520010"
+      },
+      {
+        "id": "disposer",
+        "name": "음식물처리기",
+        "model": "루펜 SLW-01",
+        "spec": "건조 분쇄형, 화이트",
+        "regularPriceNum": 164721,
+        "refPriceNum": 149000,
+        "currentPriceNum": 163800,
+        "checkedAt": "2026-11-28",
+        "source": "https://www.lowchart.com/6197874555-12288028245"
+      },
+      {
+        "id": "dryer",
+        "name": "헤어드라이기",
+        "model": "다이슨 슈퍼소닉 뉴럴",
+        "spec": "266977-01, 카키",
+        "regularPriceNum": 439434,
+        "refPriceNum": 399200,
+        "currentPriceNum": 399200,
+        "checkedAt": "2026-11-29",
+        "source": "https://www.lowchart.com/8358307401-28337987141"
       }
     ]
   },
