@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF6F0">
+<meta name="description" content="오리아빠의 초특가 알림방 전용 생필품 최저가 기준표와 오늘의 핫딜 보드">
+<title>오리아빠의 초특가 알림방 · 최저가 기준표</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <h1 class="brand">🔥 오리아빠 핫딜방 <span class="tag" id="seasonTag">시즌 1</span></h1>
+    <div class="top-actions">
+      <button class="icon-btn" id="lockBtn" type="button" hidden aria-label="다시 잠그기">🔒 잠금</button>
+    </div>
+  </div>
+</header>
+
+<!-- ① 공지 비밀번호 게이트 -->
+<section id="gate">
+  <div class="gate-card">
+    <div class="gate-emoji">🔒</div>
+    <h1>방 멤버 전용 기준표</h1>
+    <p class="sub" id="gateHint">방 공지에 적힌 시즌 1 비밀번호를 입력하면 기준표가 열립니다.</p>
+
+    <form class="gate-form" id="gateForm" autocomplete="off">
+      <label for="passInput">시즌 1 비밀번호</label>
+      <input id="passInput" name="pass" type="password" inputmode="text"
+             autocomplete="current-password" spellcheck="false"
+             placeholder="공지에 적힌 비밀번호를 입력하세요">
+      <p class="gate-error" id="gateError" role="alert"></p>
+      <button class="btn btn-primary" id="unlockBtn" type="submit">🔓 기준표 열기</button>
+    </form>
+
+    <p class="gate-notice" id="gateNotice">비밀번호는 카톡방 상단 공지에 있습니다.</p>
+    <a class="btn btn-kakao" id="gateKakao" href="https://open.kakao.com/o/pa3iv4Ki" target="_blank" rel="noopener">🔥 카톡방 바로 입장하기</a>
+    <p class="gate-foot">한 번 열면 이 브라우저에서는 다시 묻지 않습니다.</p>
+  </div>
+</section>
+
+<!-- ② 보드 본문 -->
+<main id="board" hidden>
+  <div class="wrap">
+
+    <div class="hero">
+      <h1>생필품 최저가 기준표</h1>
+      <p id="heroSub">이 가격 이하면 사면 됩니다. 시즌 1 · 8품목</p>
+    </div>
+
+    <section class="section" aria-labelledby="schedTitle">
+      <div class="section-head">
+        <h2 id="schedTitle">오늘의 핫딜 &amp; 알림 시간표</h2>
+      </div>
+      <div class="sched" id="sched"></div>
+      <p class="sched-note" id="schedNote"></p>
+    </section>
+
+    <section class="section" aria-labelledby="tableTitle">
+      <div class="section-head">
+        <h2 id="tableTitle">생필품 기준가표</h2>
+        <span class="count" id="itemCount"></span>
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <span class="ico">🔍</span>
+          <input id="searchInput" type="search" placeholder="품목 검색 (예: 휴지, 세제, 쌀)" aria-label="품목 검색">
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="카테고리 필터"></div>
+      </div>
+
+      <div class="items" id="items"></div>
+      <div class="empty" id="itemsEmpty" hidden>검색 결과가 없습니다. 다른 단어로 찾아보세요.</div>
+
+      <div class="save-row">
+        <button class="btn btn-save" id="saveImgBtn" type="button">📸 기준표 이미지 저장</button>
+        <p class="save-note">8품목 요약을 이미지 1장으로 저장합니다.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="dealsTitle">
+      <div class="section-head">
+        <h2 id="dealsTitle">오늘의 핫딜</h2>
+      </div>
+      <div class="deals" id="deals"></div>
+    </section>
+
+    <footer class="bottom">
+      <div class="foot-links">
+        <a class="btn btn-kakao" id="footKakao" href="https://open.kakao.com/o/pa3iv4Ki" target="_blank" rel="noopener">🔥 카톡방 바로 입장하기</a>
+        <a class="btn btn-ghost" id="footBlog" href="https://blog.naver.com/anali" target="_blank" rel="noopener">📝 오리아빠 IT 살림 블로그</a>
+      </div>
+      <p class="disclaimer" id="disclaimer"></p>
+      <p class="foot-brand" id="footBrand">🔥오리아빠의 초특가 알림방🔥 · 시즌 1</p>
+    </footer>
+
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

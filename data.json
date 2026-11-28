@@ -1,0 +1,159 @@
+{
+  "site": {
+    "title": "🔥오리아빠의 초특가 알림방🔥",
+    "subtitle": "생필품 최저가 기준표 & 오늘의 핫딜",
+    "season": 1,
+    "updated": "2026-11-29",
+    "passcodeHash": "7163241ae21312ac4d81526c11c62079c92b2a512ea9e74a20bee695812c7f0f",
+    "gateNotice": "비밀번호는 카톡방 상단 공지에 있습니다.",
+    "gateHint": "방 공지에 적힌 시즌 1 비밀번호를 입력하면 기준표가 열립니다. 한 번 입력한 기기에서는 다시 묻지 않습니다."
+  },
+  "links": {
+    "kakao": "https://open.kakao.com/o/pa3iv4Ki",
+    "kakaoLabel": "🔥 카톡방 바로 입장하기",
+    "blog": "https://blog.naver.com/anali",
+    "blogLabel": "오리아빠 IT 살림 블로그"
+  },
+  "schedule": {
+    "title": "오늘의 핫딜 & 알림 시간표",
+    "note": "시간은 매일 같습니다. 알림이 오면 방에서 바로 확인하세요.",
+    "slots": [
+      { "time": "08:15", "channel": "토스", "detail": "토스쇼핑 딜 3~4건" },
+      { "time": "08:20", "channel": "쿠팡 골드박스", "detail": "골드박스 오늘의 특가" },
+      { "time": "08:25", "channel": "쇼커", "detail": "네이버 쇼핑커넥트 딜 2건" },
+      { "time": "17:20", "channel": "토스", "detail": "저녁 토스쇼핑 딜 3~4건" },
+      { "time": "17:30", "channel": "쇼커", "detail": "저녁 쇼핑커넥트 딜 2건" }
+    ]
+  },
+  "categories": [
+    { "id": "all", "label": "전체" },
+    { "id": "bath", "label": "욕실·위생" },
+    { "id": "laundry", "label": "세탁" },
+    { "id": "food", "label": "생수·식품" }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": "두루마리 휴지",
+      "category": "bath",
+      "emoji": "🧻",
+      "spec": "3겹 30m, 30롤",
+      "refPrice": "10,500원",
+      "refPriceNum": 10500,
+      "unitRule": "롤당 350원 이하 (10m당 120원)",
+      "examples": [
+        "코디 30롤 2팩 19,320원 (롤당 322원)",
+        "숨 데일리 30롤 10,610원"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "물티슈",
+      "category": "bath",
+      "emoji": "🧼",
+      "spec": "100매 캡형, 10팩",
+      "refPrice": "팩당 1,200원",
+      "refPriceNum": 12000,
+      "unitRule": "매당 12원 이하",
+      "examples": [
+        "토스 딜 8,580원 (팩당 858원)",
+        "베베앙 11,400원",
+        "순둥이 상시 22,570원"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "캡슐세제",
+      "category": "laundry",
+      "emoji": "💊",
+      "spec": "1개당",
+      "refPrice": "150원",
+      "refPriceNum": 150,
+      "unitRule": "개당 150원 이하",
+      "examples": [
+        "십표365 100개 13,890원 (개당 139원)"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "액체 세탁세제",
+      "category": "laundry",
+      "emoji": "🧴",
+      "spec": "2L",
+      "refPrice": "6,000원",
+      "refPriceNum": 6000,
+      "unitRule": "100ml당 300원 이하",
+      "examples": [
+        "액츠 2L 6,248원",
+        "리큐 2L 6,720원",
+        "테크 대용량 100ml당 276원"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "생수",
+      "category": "food",
+      "emoji": "💧",
+      "spec": "2L, 12병",
+      "refPrice": "병당 550원",
+      "refPriceNum": 6600,
+      "unitRule": "병당 550원 이하",
+      "examples": [
+        "아이시스 6,370원 (병당 531원)",
+        "풀무원 7,723원",
+        "스파클 특가 4,800원"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "신라면",
+      "category": "food",
+      "emoji": "🍜",
+      "spec": "5개입",
+      "refPrice": "3,000원",
+      "refPriceNum": 3000,
+      "unitRule": "봉당 600원 이하",
+      "examples": [
+        "마트 정상가 4,150원",
+        "온라인 딜 2,400~2,900원"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "쌀",
+      "category": "food",
+      "emoji": "🌾",
+      "spec": "상등급 10kg",
+      "refPrice": "35,000원",
+      "refPriceNum": 35000,
+      "unitRule": "10kg당 35,000원 이하",
+      "examples": [
+        "신동진 특등급 34,900원 (토스)",
+        "상등급 쿠폰가 35,910원",
+        "정가 38,000~41,000원"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "치약",
+      "category": "bath",
+      "emoji": "🦷",
+      "spec": "150g, 1개",
+      "refPrice": "2,000원",
+      "refPriceNum": 2000,
+      "unitRule": "개당 2,000원 이하 (일반 브랜드)",
+      "examples": [
+        "2080 10개 17,020원 (개당 1,702원)",
+        "파로돈탁스 개당 약 5,500원은 프리미엄으로 별도"
+      ]
+    }
+  ],
+  "deals": {
+    "title": "오늘의 핫딜",
+    "emptyText": "오늘 올라온 딜은 아직 보드에 반영 전입니다. 방에서 08:15부터 순서대로 올라옵니다.",
+    "items": []
+  },
+  "footer": {
+    "disclaimer": "가격은 확인 시점 기준입니다. 쿠폰·카드·멤버십 조건에 따라 달라질 수 있으니 결제 전 금액을 한 번 더 확인하세요."
+  }
+}
