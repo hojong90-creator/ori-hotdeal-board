@@ -1,4 +1,4 @@
-/* 오리아빠의 초특가 알림방 — 전용 보드
+/* 오리아빠 초특가 알림방 — 전용 보드
    빌드 없이 동작하는 순수 JS. data.json 하나만 고치면 화면이 갱신됩니다. */
 (function () {
   'use strict';
@@ -30,6 +30,11 @@
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   /* ---------------- data load ---------------- */
@@ -81,7 +86,7 @@
 
     var btn = $('unlockBtn');
     btn.disabled = true;
-    btn.textContent = '확인 중…';
+    btn.textContent = '확인 중';
 
     sha256(value).then(function (hash) {
       if (hash === String(state.data.site.passcodeHash).toLowerCase()) {
@@ -96,13 +101,14 @@
       err.textContent = '이 브라우저에서는 암호 확인 기능을 쓸 수 없습니다. https 주소나 localhost로 열어 주세요.';
     }).then(function () {
       btn.disabled = false;
-      btn.textContent = '🔓 기준표 열기';
+      btn.textContent = '기준표 열기';
     });
   }
 
   /* ---------------- render ---------------- */
   function renderStatic() {
     var d = state.data;
+    var n = d.items.length;
     $('seasonTag').textContent = '시즌 ' + d.site.season;
     $('gateNotice').textContent = d.site.gateNotice;
     $('gateHint').textContent = d.site.gateHint;
@@ -111,28 +117,54 @@
     $('footKakao').href = d.links.kakao;
     $('footKakao').textContent = d.links.kakaoLabel;
     $('footBlog').href = d.links.blog;
-    $('footBlog').textContent = '📝 ' + d.links.blogLabel;
-    $('heroSub').textContent = '이 가격 이하면 사면 됩니다. 시즌 ' + d.site.season + ' · ' + d.items.length + '품목';
+    $('footBlog').textContent = d.links.blogLabel;
+    $('heroKicker').textContent = d.site.updated + ' 기준';
+    $('heroCount').textContent = n;
+    $('heroDate').textContent = d.site.updated;
+    $('heroSub').textContent = '생필품 ' + n + '품목 기준가를 한 번에 정리했습니다. 장 볼 때 이 표만 보면 됩니다.';
     $('disclaimer').textContent = d.footer.disclaimer;
-    $('footBrand').textContent = d.site.title + ' · 시즌 ' + d.site.season;
-    document.title = d.site.title.replace(/[🔥\s]+/g, ' ').trim() + ' · 최저가 기준표';
+    $('footBrand').textContent = d.site.title + ' 시즌 ' + d.site.season;
+    document.title = d.site.subtitle + ' | ' + d.site.title;
+
+    var mc = 'assets/ori-mascot.png';
+    $('gateMascot').src = mc;
+    $('heroMascot').src = mc;
+  }
+
+  function renderTrust() {
+    var t = state.data.trust;
+    if (!t) return;
+    $('trustTitle').textContent = t.title;
+    $('trustLead').textContent = t.lead;
+    var box = $('trust');
+    box.innerHTML = t.points.map(function (p) {
+      return '<div class="trust-row">' +
+        '<span class="trust-no">' + esc(p.no) + '</span>' +
+        '<div><p class="trust-head">' + esc(p.head) + '</p>' +
+        '<p class="trust-body">' + esc(p.body) + '</p></div>' +
+        '</div>';
+    }).join('');
   }
 
   function renderSchedule() {
     var s = state.data.schedule;
-    var box = $('sched');
-    box.innerHTML = '';
-    s.slots.forEach(function (slot) {
-      var cls = slot.channel === '토스' ? 'toss' : (slot.channel.indexOf('쿠팡') === 0 ? 'coupang' : 'shopper');
-      var row = document.createElement('div');
-      row.className = 'sched-row';
-      row.innerHTML =
-        '<span class="t">' + slot.time + '</span>' +
-        '<span class="ch ' + cls + '">' + slot.channel + '</span>' +
-        '<span class="dt">' + slot.detail + '</span>';
-      box.appendChild(row);
-    });
+    $('schedTitle').textContent = s.title;
+    $('sched').innerHTML = s.slots.map(function (slot) {
+      return '<div class="sched-row">' +
+        '<span class="sched-time">' + esc(slot.time) + '</span>' +
+        '<div class="sched-body">' +
+        '<span class="sched-label">' + esc(slot.label) + '</span>' +
+        (slot.detail ? '<span class="sched-detail">' + esc(slot.detail) + '</span>' : '') +
+        '</div>' +
+        '<span class="sched-bar" aria-hidden="true"></span>' +
+        '</div>';
+    }).join('');
     $('schedNote').textContent = s.note;
+  }
+
+  function catLabel(id) {
+    var found = (state.data.categories || []).filter(function (c) { return c.id === id; })[0];
+    return found ? found.label : '';
   }
 
   function renderChips() {
@@ -157,55 +189,61 @@
     if (state.category !== 'all' && item.category !== state.category) return false;
     var q = state.query.trim().toLowerCase();
     if (!q) return true;
-    var hay = [item.name, item.spec, item.refPrice, item.unitRule]
+    var hay = [item.name, item.spec, item.refPrice, item.unitRule, catLabel(item.category)]
       .concat(item.examples || []).join(' ').toLowerCase();
     return hay.indexOf(q) !== -1;
   }
 
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
   function renderItems() {
     var box = $('items');
-    var list = state.data.items.filter(matches);
+    var all = state.data.items;
+    var list = all.filter(matches);
     box.innerHTML = '';
     $('itemsEmpty').hidden = list.length > 0;
-    $('itemCount').textContent = list.length + ' / ' + state.data.items.length + '품목';
+    $('itemCount').textContent = list.length === all.length
+      ? '배송비 포함 단위당 기준가, ' + all.length + '품목'
+      : list.length + '개 찾음, 전체 ' + all.length + '품목';
 
     list.forEach(function (item) {
+      var cat = catLabel(item.category);
       var card = document.createElement('article');
       card.className = 'item';
-
-      var top = document.createElement('div');
-      top.className = 'item-top';
-      top.innerHTML =
-        '<div class="item-emoji">' + item.emoji + '</div>' +
-        '<div><div class="item-name">' + item.name + '</div>' +
-        '<div class="item-spec">' + item.spec + '</div></div>' +
-        '<div class="item-price"><span class="val">' + item.refPrice + '</span>' +
-        '<span class="cap">기준선</span></div>';
-      card.appendChild(top);
-
-      var rule = document.createElement('p');
-      rule.className = 'item-rule';
-      rule.textContent = '✅ ' + item.unitRule;
-      card.appendChild(rule);
-
-      if (item.examples && item.examples.length) {
-        var ul = document.createElement('ul');
-        ul.className = 'item-ex';
-        item.examples.forEach(function (ex) {
-          var li = document.createElement('li');
-          li.textContent = ex;
-          ul.appendChild(li);
-        });
-        card.appendChild(ul);
-      }
+      card.innerHTML =
+        '<div class="item-row">' +
+          '<span class="item-no">' + pad2(all.indexOf(item) + 1) + '</span>' +
+          '<div class="item-id">' +
+            '<h3 class="item-name">' + esc(item.name) + '</h3>' +
+            '<p class="item-spec">' + esc(item.spec) + (cat ? '  |  ' + esc(cat) : '') + '</p>' +
+          '</div>' +
+          '<div class="item-price">' +
+            '<span class="price-val">' + esc(item.refPrice) + '</span>' +
+            '<span class="price-cap">기준가</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="item-rule"><span class="rule-pill">' + esc(item.unitRule) + '</span></div>' +
+        (item.examples && item.examples.length
+          ? '<ul class="item-ex">' + item.examples.map(function (ex) {
+              return '<li>' + esc(ex) + '</li>';
+            }).join('') + '</ul>'
+          : '');
       box.appendChild(card);
     });
+  }
+
+  function channelClass(ch) {
+    ch = ch || '';
+    if (ch.indexOf('토스') === 0) return 'toss';
+    if (ch.indexOf('쿠팡') === 0) return 'coupang';
+    return 'shopper';
   }
 
   function renderDeals() {
     var d = state.data.deals;
     var box = $('deals');
     box.innerHTML = '';
+    $('dealsTitle').textContent = d.title || '오늘의 핫딜';
 
     if (!d.items || !d.items.length) {
       var empty = document.createElement('div');
@@ -220,19 +258,19 @@
       a.className = 'deal';
       a.href = deal.url || '#';
       if (deal.url) { a.target = '_blank'; a.rel = 'noopener'; }
-      var ch = deal.channel || '';
-      var badgeCls = ch === '토스' ? 'toss' : (ch.indexOf('쿠팡') === 0 ? 'coupang' : 'shopper');
       a.innerHTML =
-        '<div class="deal-top"><span class="badge ' + badgeCls + '">' + ch + '</span>' +
-        (deal.tag ? '<span class="badge">' + deal.tag + '</span>' : '') +
-        '<span class="when">' + (deal.time || '') + '</span></div>' +
-        '<div class="name">' + deal.name + '</div>' +
-        '<div class="price"><b>' + (deal.price || '') + '</b> ' + (deal.unit || '') + '</div>';
+        '<div class="deal-top"><span class="badge ' + channelClass(deal.channel) + '">' + esc(deal.channel) + '</span>' +
+        (deal.tag ? '<span class="badge">' + esc(deal.tag) + '</span>' : '') +
+        '<span class="when">' + esc(deal.time) + '</span></div>' +
+        '<div class="name">' + esc(deal.name) + '</div>' +
+        '<div class="price"><b>' + esc(deal.price) + '</b> ' + esc(deal.unit) + '</div>';
       box.appendChild(a);
     });
   }
 
-  /* ---------------- canvas image ---------------- */
+  /* ---------------- canvas poster (3열 바둑판) ---------------- */
+  var FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
+
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -243,107 +281,200 @@
     ctx.closePath();
   }
 
-  function buildImage() {
-    var d = state.data;
-    var W = 1080;
-    var pad = 56;
-    var headH = 250;
-    var rowH = 132;
-    var footH = 190;
-    var H = headH + d.items.length * rowH + footH;
-    var scale = 2; // 선명하게 저장
+  function loadImage(src) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = src;
+    });
+  }
 
+  function ensureFonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load('800 40px "Pretendard Variable"'),
+      document.fonts.load('700 24px "Pretendard Variable"'),
+      document.fonts.load('600 20px "Pretendard Variable"')
+    ]).catch(function () { /* 폰트가 없어도 시스템 폰트로 그립니다 */ });
+  }
+
+  // 한 줄에 맞도록 폰트 크기를 줄이며 그립니다
+  function fitText(ctx, text, maxW, startSize, weight, family) {
+    var size = startSize;
+    do {
+      ctx.font = weight + ' ' + size + 'px ' + family;
+      if (ctx.measureText(text).width <= maxW) break;
+      size -= 1;
+    } while (size > 11);
+    return size;
+  }
+
+  function buildPoster(mascot) {
+    var d = state.data;
+    var items = d.items;
+
+    var W = 1080;
+    var pad = 46;
+    var cols = 3;
+    var gap = 14;
+    var tileW = Math.floor((W - pad * 2 - gap * (cols - 1)) / cols); // 322
+    var tileH = 176;
+    var headH = 170;
+    var footH = 80;
+    var rows = Math.ceil(items.length / cols);
+    var gridH = rows * tileH + (rows - 1) * gap;
+    var H = headH + gridH + footH;
+
+    var scale = 2;
     var canvas = document.createElement('canvas');
     canvas.width = W * scale;
     canvas.height = H * scale;
     var ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
-
-    var FONT = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
+    ctx.textBaseline = 'alphabetic';
 
     // 배경
-    ctx.fillStyle = '#FAF6F0';
+    ctx.fillStyle = '#F7F8FA';
     ctx.fillRect(0, 0, W, H);
-
-    // 헤더
-    ctx.fillStyle = '#2E2620';
-    ctx.fillRect(0, 0, W, headH);
-    ctx.fillStyle = '#F8C56A';
-    ctx.font = '700 30px ' + FONT;
-    ctx.fillText('🔥 오리아빠의 초특가 알림방 · 시즌 ' + d.site.season, pad, 74);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 52px ' + FONT;
-    ctx.fillText('생필품 최저가 기준표', pad, 146);
-    ctx.fillStyle = '#D9CDBE';
-    ctx.font = '600 27px ' + FONT;
-    ctx.fillText('이 가격 이하면 사면 됩니다 · ' + d.items.length + '품목 · 기준일 ' + d.site.updated, pad, 196);
+    ctx.fillRect(0, 0, W, headH);
+    ctx.fillStyle = '#E6E9EF';
+    ctx.fillRect(0, headH - 1, W, 1);
 
-    // 품목 행
-    var y = headH + 28;
-    d.items.forEach(function (item) {
+    // 헤더 텍스트
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FF6B00';
+    ctx.font = '800 19px ' + FONT;
+    ctx.fillText('오리아빠 초특가 알림방 시즌 ' + d.site.season, pad, 48);
+
+    ctx.fillStyle = '#0F172A';
+    var titleSize = fitText(ctx, '생필품 최저가 기준표', W - pad * 2 - 190, 48, '800', FONT);
+    ctx.font = '800 ' + titleSize + 'px ' + FONT;
+    ctx.fillText('생필품 최저가 기준표', pad, 102);
+
+    ctx.fillStyle = '#64748B';
+    ctx.font = '600 21px ' + FONT;
+    ctx.fillText(items.length + '품목, 이 가격 이하면 사면 됩니다. 기준일 ' + d.site.updated, pad, 140);
+
+    // 헤더 캐릭터
+    if (mascot) {
+      var mh = 150;
+      var mw = mh * (mascot.width / mascot.height);
+      if (mw > 170) { mw = 170; mh = mw * (mascot.height / mascot.width); }
+      ctx.drawImage(mascot, W - pad - mw, headH - mh - 6, mw, mh);
+    }
+
+    // 타일
+    items.forEach(function (item, i) {
+      var col = i % cols;
+      var row = Math.floor(i / cols);
+      var x = pad + col * (tileW + gap);
+      var y = headH + row * (tileH + gap);
+
       ctx.fillStyle = '#FFFFFF';
-      roundRect(ctx, pad - 16, y, W - (pad - 16) * 2, rowH - 20, 20);
+      roundRect(ctx, x, y, tileW, tileH, 16);
       ctx.fill();
+      ctx.strokeStyle = '#E9EDF2';
+      ctx.lineWidth = 1;
+      roundRect(ctx, x + 0.5, y + 0.5, tileW - 1, tileH - 1, 16);
+      ctx.stroke();
 
-      // 이모지 + 이름 + 규격
-      ctx.font = '36px ' + FONT;
-      ctx.fillStyle = '#2E2620';
-      ctx.fillText(item.emoji, pad + 4, y + 58);
+      var ix = x + 18;
+      var innerW = tileW - 36;
 
-      ctx.font = '800 36px ' + FONT;
-      ctx.fillStyle = '#2E2620';
-      ctx.fillText(item.name, pad + 60, y + 50);
-
-      ctx.font = '600 25px ' + FONT;
-      ctx.fillStyle = '#9C8E80';
-      ctx.fillText(item.spec, pad + 62, y + 86);
-
-      // 기준선 + 단위 기준
-      ctx.textAlign = 'right';
-      ctx.font = '800 36px ' + FONT;
-      ctx.fillStyle = '#C4471F';
-      ctx.fillText(item.refPrice, W - pad - 4, y + 50);
-
-      ctx.font = '700 23px ' + FONT;
-      ctx.fillStyle = '#3F7A57';
-      ctx.fillText(item.unitRule, W - pad - 4, y + 86);
+      // 인덱스 + 카테고리
+      var cat = catLabel(item.category);
       ctx.textAlign = 'left';
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '800 14px ' + FONT;
+      ctx.fillText(pad2(i + 1), ix, y + 30);
+      if (cat) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '700 14px ' + FONT;
+        ctx.fillText(cat, x + tileW - 18, y + 30);
+        ctx.textAlign = 'left';
+      }
 
-      y += rowH;
+      // 품목명
+      ctx.fillStyle = '#0F172A';
+      var ns = fitText(ctx, item.name, innerW, 24, '800', FONT);
+      ctx.font = '800 ' + ns + 'px ' + FONT;
+      ctx.fillText(item.name, ix, y + 62);
+
+      // 규격
+      ctx.fillStyle = '#64748B';
+      var ss = fitText(ctx, item.spec, innerW, 15, '600', FONT);
+      ctx.font = '600 ' + ss + 'px ' + FONT;
+      ctx.fillText(item.spec, ix, y + 86);
+
+      // 기준가
+      ctx.fillStyle = '#FF6B00';
+      var ps = fitText(ctx, item.refPrice, innerW, 30, '800', FONT);
+      ctx.font = '800 ' + ps + 'px ' + FONT;
+      ctx.fillText(item.refPrice, ix, y + 124);
+
+      // 단위당 기준 배지
+      var us = item.unitRule.length > 14 ? 12 : 13;
+      ctx.font = '800 ' + us + 'px ' + FONT;
+      var uw = ctx.measureText(item.unitRule).width;
+      var bw = Math.min(uw + 20, innerW);
+      var by = y + 138;      ctx.fillStyle = '#EAF8F1';
+      roundRect(ctx, ix, by, bw, 26, 8);
+      ctx.fill();
+      ctx.fillStyle = '#059669';
+      ctx.font = '800 ' + us + 'px ' + FONT;
+      ctx.fillText(item.unitRule, ix + 10, by + 18);
     });
 
     // 푸터
-    var fy = headH + d.items.length * rowH + 18;
-    ctx.fillStyle = '#F3ECE1';
-    roundRect(ctx, pad - 16, fy, W - (pad - 16) * 2, footH - 46, 20);
-    ctx.fill();
+    var fy = headH + gridH;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, fy, W, footH);
+    ctx.fillStyle = '#E6E9EF';
+    ctx.fillRect(0, fy, W, 1);
 
-    ctx.fillStyle = '#2E2620';
-    ctx.font = '800 30px ' + FONT;
-    ctx.fillText('전체 기준표 · 오늘의 핫딜', pad + 4, fy + 52);
-    ctx.fillStyle = '#6B5F53';
-    ctx.font = '600 25px ' + FONT;
-    ctx.fillText('카톡방 ' + d.links.kakao, pad + 4, fy + 92);
-    ctx.fillText('블로그 ' + d.links.blog, pad + 4, fy + 128);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '800 19px ' + FONT;
+    ctx.fillText(d.site.title, pad, fy + 32);
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '600 17px ' + FONT;
+    ctx.fillText('카톡 ' + d.links.kakao.replace(/^https?:\/\//, ''), pad, fy + 58);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '600 17px ' + FONT;
+    ctx.fillText(d.links.blog.replace(/^https?:\/\//, ''), W - pad, fy + 32);
+    ctx.fillText('기준일 ' + d.site.updated, W - pad, fy + 58);
+    ctx.textAlign = 'left';
 
     return canvas;
   }
 
   function saveImage() {
     var d = state.data;
-    try {
-      var canvas = buildImage();
-      var url = canvas.toDataURL('image/png');
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = '오리아빠_생필품_기준가표_시즌' + d.site.season + '.png';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      toast('기준표 이미지를 저장했습니다');
-    } catch (e) {
-      toast('이미지를 만들지 못했습니다. 브라우저를 최신으로 업데이트해 주세요.');
-    }
+    var btn = $('saveImgBtn');
+    btn.disabled = true;
+
+    Promise.all([ensureFonts(), loadImage('assets/ori-mascot.png')])
+      .then(function (r) {
+        var canvas = buildPoster(r[1]);
+        var url = canvas.toDataURL('image/png');
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '오리아빠_생필품_기준가표_시즌' + d.site.season + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        toast('기준표 이미지를 저장했습니다');
+        window.__lastPoster = url;
+      })
+      .catch(function () {
+        toast('이미지를 만들지 못했습니다. 브라우저를 최신으로 업데이트해 주세요.');
+      })
+      .then(function () { btn.disabled = false; });
   }
 
   /* ---------------- boot ---------------- */
@@ -351,6 +482,7 @@
     loadData().then(function (data) {
       state.data = data;
       renderStatic();
+      renderTrust();
       renderSchedule();
       renderChips();
       renderItems();
@@ -376,9 +508,9 @@
       $('saveImgBtn').addEventListener('click', saveImage);
     }).catch(function () {
       document.body.innerHTML =
-        '<div style="padding:40px 20px;font-family:sans-serif;line-height:1.7">' +
+        '<div style="padding:40px 22px;font-family:sans-serif;line-height:1.7">' +
         '<h1 style="font-size:18px">보드를 불러오지 못했습니다</h1>' +
-        '<p style="color:#6B5F53">data.json 파일을 읽을 수 없습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</p>' +
+        '<p style="color:#64748B">data.json 파일을 읽을 수 없습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</p>' +
         '</div>';
     });
   }
