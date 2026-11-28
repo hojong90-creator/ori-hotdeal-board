@@ -374,6 +374,8 @@ footer.bottom { margin-top: 46px; padding-top: 24px; border-top: 1px solid var(-
   .hero-title { font-size: 38px; }
   .hero-art { width: 168px; }
   .items { display: grid; grid-template-columns: 1fr 1fr; }
+  .table-actions { justify-content: flex-end; }
+  .table-actions .btn { flex: 0 0 auto; padding: 13px 24px; }
   .trust { padding: 6px 26px; }
 }
 
