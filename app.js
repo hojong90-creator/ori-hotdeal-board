@@ -120,7 +120,7 @@
     $('heroKicker').textContent = d.site.updated + ' 기준';
     $('heroCount').textContent = n;
     $('heroDate').textContent = d.site.updated;
-    $('heroSub').textContent = '생필품 ' + n + '품목 기준가를 한 번에 정리했습니다. 장 볼 때 이 표만 보면 됩니다.';
+    $('heroSub').textContent = '생필품 ' + n + '품목, 쿠팡 판매가 평균 기준.';
     $('disclaimer').textContent = d.footer.disclaimer;
     $('footBrand').textContent = d.site.title + ' 시즌 ' + d.site.season;
     document.title = d.site.subtitle + ' | ' + d.site.title;
@@ -134,7 +134,6 @@
     var t = state.data.trust;
     if (!t) return;
     $('trustTitle').textContent = t.title;
-    $('trustLead').textContent = t.lead;
     var box = $('trust');
     box.innerHTML = t.points.map(function (p) {
       return '<div class="trust-row">' +
@@ -202,8 +201,8 @@
     box.innerHTML = '';
     $('itemsEmpty').hidden = list.length > 0;
     $('itemCount').textContent = list.length === all.length
-      ? '배송비 포함 단위당 기준가, ' + all.length + '품목'
-      : list.length + '개 찾음, 전체 ' + all.length + '품목';
+      ? all.length + '품목'
+      : list.length + '개 찾음 / ' + all.length + '품목';
 
     list.forEach(function (item) {
       var cat = catLabel(item.category);
@@ -483,7 +482,6 @@
     if (!c) return;
     $('cheatKicker').textContent = c.kicker;
     $('cheatTitle').textContent = c.title;
-    $('cheatLead').textContent = c.lead;
 
     $('cal').innerHTML = c.calendar.map(function (row) {
       return '<div class="cal-row">' +
@@ -499,7 +497,6 @@
     $('skipList').innerHTML = c.skip.map(function (s) {
       return '<li>' + esc(s) + '</li>';
     }).join('');
-    $('skipFoot').textContent = c.skipFoot;
 
     $('checkTitle').textContent = c.checkTitle;
     $('checks').innerHTML = c.checks.map(function (row, i) {
@@ -522,8 +519,6 @@
         '<p class="member-body">' + esc(m.body) + '</p>' +
         '</div>';
     }).join('');
-
-    $('cheatFoot').textContent = c.foot;
   }
 
   /* ---------------- 가구별 쟁임량과 절약 ---------------- */
@@ -572,8 +567,6 @@
     var skipped = rows.filter(function (r) { return r.q === 0; });
 
     var month = bought.reduce(function (s, r) { return s + r.cut; }, 0);
-    var refSum = Math.round(rows.reduce(function (s, r) { return s + r.ref; }, 0));
-    var regSum = refSum + month;
     var year = month * 12;
 
     function rowHtml(r) {
@@ -588,20 +581,12 @@
 
     $('hhPanel').setAttribute('aria-labelledby', 'hh-tab-' + tab.id);
     $('hhPanel').innerHTML =
-      '<p class="hh-summary">' + esc(tab.summary) + '</p>' +
       '<div class="hh-save">' +
         '<div class="save-cell"><span class="save-cap">한 달 절약</span>' +
           '<strong class="save-val">' + wonText(month) + '</strong></div>' +
         '<div class="save-cell is-year"><span class="save-cap">1년 절약</span>' +
           '<strong class="save-val">' + wonText(year) + '</strong></div>' +
       '</div>' +
-      '<p class="hh-formula">정가로 사면 한 달 ' + wonText(regSum) + ', 기준가로 사면 ' +
-        wonText(refSum) + '. 차액 ' + wonText(month) + '에 12개월을 곱하면 ' +
-        wonText(year) + '입니다. 18품목 중 ' + bought.length + '품목 구매 기준.</p>' +
-      '<ul class="hh-notes">' + tab.notes.map(function (n) {
-        return '<li>' + esc(n) + '</li>';
-      }).join('') + '</ul>' +
-      '<p class="hh-table-cap">아래 정가와 기준가는 한 달 구매량으로 환산한 금액입니다. 절약이 큰 품목부터 놓았습니다.</p>' +
       '<div class="hh-table" aria-label="품목별 절약 계산">' +
         '<div class="hh-tr hh-head-row"><span>품목</span><span>한 달</span><span>절약</span></div>' +
         bought.map(rowHtml).join('') +
@@ -624,8 +609,6 @@
     if (!h) return;
     $('hhKicker').textContent = h.kicker;
     $('hhTitle').textContent = h.title;
-    $('hhLead').textContent = h.lead;
-    $('hhFoot').textContent = h.foot;
 
     var tabs = h.tabs;
     var box = $('hhTabs');
