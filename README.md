@@ -4,7 +4,7 @@
 방 공지에 적힌 비밀번호를 넣어야 열리는 정적 웹페이지로, 생필품 18품목 최저가 기준표와 오늘의 핫딜 시간표를 한 화면에 모았습니다.
 
 - 게이트 화면: 3D 오리아빠 캐릭터(`assets/ori-mascot.png`)와 비밀번호 입력
-- 보드: 기준가 신뢰 안내, 핫딜 시간표 2줄, 기준가표 18품목(검색, 카테고리 필터), 기준표 이미지(3열 바둑판 PNG) 저장, 오늘의 딜, 방 입장 링크
+- 보드: 기준가 신뢰 안내, 핫딜 시간표 2줄, 기준가표 18품목(검색, 카테고리 필터), 기준표 이미지(3열 바둑판 PNG) 저장, 12월 할인 치트시트(세일 캘린더, 결제 전 체크, 멤버십 본전), 가구별 쟁임량과 연간 절약(탭 4개), 오늘의 딜, 방 입장 링크
 - 빌드 없음: `index.html`, `style.css`, `app.js`, `data.json`, `assets/` 만으로 동작 (정적 호스팅에 그대로 올리면 됩니다)
 
 ## 접속 주소
@@ -21,7 +21,7 @@
 | `index.html` | 화면 골격 (비밀번호 게이트, 보드 본문) |
 | `style.css` | 화이트 베이스 리테일 에디토리얼 UI (모바일 우선) |
 | `app.js` | 잠금 해제(SHA-256), 렌더링, 검색과 필터, 기준표 이미지(PNG) 생성 |
-| `data.json` | 기준가표 18품목, 신뢰 안내, 알림 시간표, 딜 목록, 링크, 비밀번호 해시 |
+| `data.json` | 기준가표 18품목(정가와 기준가), 신뢰 안내, 알림 시간표, 할인 치트시트, 가구별 쟁임량, 딜 목록, 링크, 비밀번호 해시 |
 | `assets/ori-mascot.png` | 3D 오리아빠 캐릭터 누끼(투명 PNG) |
 
 ## 디자인 규칙
@@ -46,9 +46,15 @@
 - 카테고리: `categories[]` (현재 `전체`, `위생`, `세탁`, `주방`, `식품`, `육아`)
 - 신뢰 안내: `trust.points[]` 의 `no`, `head`, `body`
 - 알림 시간표: `schedule.slots[]` 의 `time`, `label`, `detail`
+- 할인 치트시트: `cheatsheet.calendar[]`(when, name, platform, point), `cheatsheet.skip[]`(12월에 없는 대형 세일), `cheatsheet.checks[]`(결제 전 체크), `cheatsheet.members[]`(멤버십 본전 계산), `cheatsheet.foot`
+- 가구별 쟁임량: `households.tabs[]` 의 `label`, `summary`, `notes[]`, `qty{}`(품목 id 별 한 달 구매량). 절약액은 화면에서 (정가 - 기준가) x 수량으로 계산하므로 `items[].regularPriceNum`(일반 상시가)만 고치면 표와 합계가 함께 바뀝니다
 - 오늘의 딜: `deals.items[]` 의 `{ "channel": "토스", "time": "08:45", "name": "상품명", "price": "9,280원", "unit": "10매당 103원", "tag": "오늘끝딜", "url": "https://..." }`
   비어 있으면 `deals.emptyText` 안내가 대신 나옵니다.
 - 기준일: `site.updated`
+
+### 정가와 기준가를 함께 바꿀 때
+
+`items[].regularPrice`(표시용)와 `regularPriceNum`, `refPrice`와 `refPriceNum`을 같이 고칩니다. 칫솔처럼 기준가표는 묶음 가격이고 쟁임 계산은 개당으로 해야 하는 품목은 `savingRefNum`, `savingRegularNum`을 따로 둡니다. 정가는 마트와 대형몰에서 쿠폰 없이 사는 상시가를 적습니다.
 
 ### 기준가를 바꿀 때
 

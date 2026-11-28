@@ -389,3 +389,169 @@ footer.bottom { margin-top: 46px; padding-top: 24px; border-top: 1px solid var(-
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* ---------------- 할인 치트시트 ---------------- */
+.sub-title {
+  margin: 28px 0 12px;
+  font-size: 15px; font-weight: 800; letter-spacing: -0.03em;
+}
+
+.cal {
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  overflow: hidden; background: var(--white);
+}
+.cal-row {
+  display: flex; gap: 12px; padding: 16px 16px 15px;
+  border-top: 1px solid var(--line);
+}
+.cal-row:first-child { border-top: 0; }
+.cal-when {
+  flex: 0 0 auto; width: 82px; padding-top: 1px;
+  font-size: 11.5px; font-weight: 800; color: var(--orange);
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+}
+.cal-body { min-width: 0; }
+.cal-name { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.35; }
+.cal-plat { margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--ink-3); }
+.cal-point {
+  margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2);
+  line-height: 1.62; word-break: keep-all;
+}
+
+.skip {
+  margin-top: 14px; padding: 18px 18px 16px;
+  background: var(--surface); border-radius: var(--radius-lg);
+}
+.skip-title {
+  margin: 0 0 9px; font-size: 13px; font-weight: 800; letter-spacing: -0.03em;
+}
+.skip-list { margin: 0; padding-left: 15px; display: flex; flex-direction: column; gap: 6px; }
+.skip-list li {
+  font-size: 12px; color: var(--ink-2); line-height: 1.62; word-break: keep-all;
+}
+.skip-foot { margin: 11px 0 0; font-size: 12px; font-weight: 800; color: var(--ink); line-height: 1.55; }
+
+.checks {
+  list-style: none; margin: 0; padding: 0;
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  overflow: hidden; background: var(--white);
+}
+.check {
+  display: flex; gap: 12px; padding: 15px 16px;
+  border-top: 1px solid var(--line);
+}
+.check:first-child { border-top: 0; }
+.check-no {
+  flex: 0 0 auto; padding-top: 2px;
+  font-size: 11px; font-weight: 800; color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+.check-text { min-width: 0; }
+.check-head { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.4; }
+.check-body {
+  margin: 4px 0 0; font-size: 12px; color: var(--ink-2);
+  line-height: 1.65; word-break: keep-all;
+}
+
+.members { display: grid; gap: 8px; }
+.member {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; background: var(--white);
+}
+.member-name, .member-price { display: block; }
+.member-price { margin-top: 2px; }
+.member-name {
+  font-size: 13.5px; font-weight: 800; letter-spacing: -0.03em;
+  word-break: keep-all; line-height: 1.4;
+}
+.member-price {
+  font-size: 11.5px; font-weight: 800; color: var(--orange-ink);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.member-body {
+  margin: 5px 0 0; font-size: 12px; color: var(--ink-2);
+  line-height: 1.62; word-break: keep-all;
+}
+
+/* ---------------- 가구별 쟁임량 ---------------- */
+.hh-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hh-tab {
+  border: 1px solid var(--line-strong); background: var(--white); color: var(--ink-2);
+  border-radius: 12px; padding: 13px 9px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.035em;
+  cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.hh-tab:hover { border-color: var(--ink-3); }
+.hh-tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.hh-tab:focus-visible, .hh-panel:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+.hh-panel { margin-top: 12px; border-radius: var(--radius); }
+.hh-summary {
+  margin: 0 0 12px; font-size: 13px; color: var(--ink-2);
+  line-height: 1.65; word-break: keep-all;
+}
+.hh-save { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.save-cell { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; }
+.save-cap { display: block; font-size: 11px; font-weight: 700; color: var(--ink-3); }
+.save-val {
+  display: block; margin-top: 3px;
+  font-size: 21px; font-weight: 800; letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums; line-height: 1.2;
+}
+.save-cell.is-year .save-val { color: var(--emerald); }
+.hh-formula {
+  margin: 9px 0 0; font-size: 11.5px; color: var(--ink-3);
+  line-height: 1.62; font-variant-numeric: tabular-nums; word-break: keep-all;
+}
+.hh-notes {
+  margin: 14px 0 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.hh-notes li {
+  position: relative; padding-left: 11px;
+  font-size: 12.5px; color: var(--ink-2); line-height: 1.65; word-break: keep-all;
+}
+.hh-notes li::before {
+  content: ""; position: absolute; left: 0; top: 8px;
+  width: 4px; height: 4px; border-radius: 50%; background: var(--orange);
+}
+
+.hh-table-cap {
+  margin: 16px 0 8px; font-size: 11.5px; color: var(--ink-3);
+  line-height: 1.55; word-break: keep-all;
+}
+.hh-table { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.hh-tr {
+  display: grid; grid-template-columns: minmax(0, 1fr) 72px 80px;
+  gap: 8px; align-items: center; padding: 10px 13px;
+  border-top: 1px solid var(--line);
+}
+.hh-tr:first-child { border-top: 0; }
+.hh-head-row { background: var(--surface); }
+.hh-head-row span { font-size: 10.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .02em; }
+.hh-head-row span + span { text-align: right; }
+.hh-name { min-width: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.35; }
+.hh-sub {
+  display: block; margin-top: 2px;
+  font-size: 10.5px; font-weight: 600; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.hh-qty {
+  font-size: 11.5px; color: var(--ink-2); text-align: right;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+}
+.hh-cut {
+  font-size: 12.5px; font-weight: 800; color: var(--emerald); text-align: right;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+}
+.hh-tr.is-off { opacity: .5; }
+.hh-tr.is-off .hh-cut { color: var(--ink-3); font-weight: 700; }
+
+@media (min-width: 680px) {
+  .hh-tabs { grid-template-columns: repeat(4, 1fr); }
+  .members { grid-template-columns: repeat(3, 1fr); }
+  .cal-when { width: 100px; font-size: 12.5px; }
+  .save-val { font-size: 26px; }
+  .hh-tr { grid-template-columns: minmax(0, 1fr) 90px 100px; padding: 11px 16px; }
+  .hh-name { font-size: 13.5px; }
+}

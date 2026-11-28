@@ -475,6 +475,188 @@
       .then(function () { btn.disabled = false; });
   }
 
+  /* ---------------- 할인 치트시트 ---------------- */
+  function wonText(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+
+  function renderCheatsheet() {
+    var c = state.data.cheatsheet;
+    if (!c) return;
+    $('cheatKicker').textContent = c.kicker;
+    $('cheatTitle').textContent = c.title;
+    $('cheatLead').textContent = c.lead;
+
+    $('cal').innerHTML = c.calendar.map(function (row) {
+      return '<div class="cal-row">' +
+        '<span class="cal-when">' + esc(row.when) + '</span>' +
+        '<div class="cal-body">' +
+          '<p class="cal-name">' + esc(row.name) + '<span class="cal-plat">' + esc(row.platform) + '</span></p>' +
+          '<p class="cal-point">' + esc(row.point) + '</p>' +
+        '</div>' +
+        '</div>';
+    }).join('');
+
+    $('skipTitle').textContent = c.skipTitle;
+    $('skipList').innerHTML = c.skip.map(function (s) {
+      return '<li>' + esc(s) + '</li>';
+    }).join('');
+    $('skipFoot').textContent = c.skipFoot;
+
+    $('checkTitle').textContent = c.checkTitle;
+    $('checks').innerHTML = c.checks.map(function (row, i) {
+      return '<li class="check">' +
+        '<span class="check-no">' + pad2(i + 1) + '</span>' +
+        '<div class="check-text">' +
+          '<p class="check-head">' + esc(row.head) + '</p>' +
+          '<p class="check-body">' + esc(row.body) + '</p>' +
+        '</div>' +
+        '</li>';
+    }).join('');
+
+    $('memberTitle').textContent = c.memberTitle;
+    $('members').innerHTML = c.members.map(function (m) {
+      return '<div class="member">' +
+        '<div class="member-top">' +
+          '<span class="member-name">' + esc(m.name) + '</span>' +
+          '<span class="member-price">' + esc(m.price) + '</span>' +
+        '</div>' +
+        '<p class="member-body">' + esc(m.body) + '</p>' +
+        '</div>';
+    }).join('');
+
+    $('cheatFoot').textContent = c.foot;
+  }
+
+  /* ---------------- 가구별 쟁임량과 절약 ---------------- */
+  var hhIndex = 0;
+
+  function savingBasis(item) {
+    return {
+      ref: item.savingRefNum != null ? item.savingRefNum : item.refPriceNum,
+      reg: item.savingRegularNum != null ? item.savingRegularNum : item.regularPriceNum
+    };
+  }
+
+  function qtyLabel(q, unit) {
+    if (!q) return '해당 없음';
+    if (q >= 1) return (Number.isInteger(q) ? String(q) : String(q)) + unit;
+    var cycle = 1 / q;
+    var near = Math.round(cycle);
+    if (near <= 12 && Math.abs(cycle - near) <= 0.06) return near + '달에 1' + unit;
+    return String(q) + unit;
+  }
+
+  function householdRows(tab) {
+    return state.data.items.map(function (item) {
+      var q = Number(tab.qty[String(item.id)] || 0);
+      var b = savingBasis(item);
+      var reg = b.reg * q;
+      var ref = b.ref * q;
+      return {
+        item: item,
+        q: q,
+        unit: item.savingUnit || '개',
+        reg: reg,
+        ref: ref,
+        cut: Math.round(reg - ref)
+      };
+    });
+  }
+
+  function renderHouseholdPanel() {
+    var h = state.data.households;
+    if (!h) return;
+    var tab = h.tabs[hhIndex];
+    var rows = householdRows(tab);
+    var bought = rows.filter(function (r) { return r.q > 0; })
+      .sort(function (a, b) { return b.cut - a.cut; });
+    var skipped = rows.filter(function (r) { return r.q === 0; });
+
+    var month = bought.reduce(function (s, r) { return s + r.cut; }, 0);
+    var refSum = Math.round(rows.reduce(function (s, r) { return s + r.ref; }, 0));
+    var regSum = refSum + month;
+    var year = month * 12;
+
+    function rowHtml(r) {
+      return '<div class="hh-tr' + (r.q ? '' : ' is-off') + '">' +
+        '<div class="hh-name">' + esc(r.item.name) +
+          (r.q ? '<span class="hh-sub">정가 ' + wonText(r.reg) + ', 기준가 ' + wonText(r.ref) + '</span>' : '') +
+        '</div>' +
+        '<span class="hh-qty">' + qtyLabel(r.q, r.unit) + '</span>' +
+        '<span class="hh-cut">' + (r.q ? wonText(r.cut) : '제외') + '</span>' +
+        '</div>';
+    }
+
+    $('hhPanel').setAttribute('aria-labelledby', 'hh-tab-' + tab.id);
+    $('hhPanel').innerHTML =
+      '<p class="hh-summary">' + esc(tab.summary) + '</p>' +
+      '<div class="hh-save">' +
+        '<div class="save-cell"><span class="save-cap">한 달 절약</span>' +
+          '<strong class="save-val">' + wonText(month) + '</strong></div>' +
+        '<div class="save-cell is-year"><span class="save-cap">1년 절약</span>' +
+          '<strong class="save-val">' + wonText(year) + '</strong></div>' +
+      '</div>' +
+      '<p class="hh-formula">정가로 사면 한 달 ' + wonText(regSum) + ', 기준가로 사면 ' +
+        wonText(refSum) + '. 차액 ' + wonText(month) + '에 12개월을 곱하면 ' +
+        wonText(year) + '입니다. 18품목 중 ' + bought.length + '품목 구매 기준.</p>' +
+      '<ul class="hh-notes">' + tab.notes.map(function (n) {
+        return '<li>' + esc(n) + '</li>';
+      }).join('') + '</ul>' +
+      '<p class="hh-table-cap">아래 정가와 기준가는 한 달 구매량으로 환산한 금액입니다. 절약이 큰 품목부터 놓았습니다.</p>' +
+      '<div class="hh-table" aria-label="품목별 절약 계산">' +
+        '<div class="hh-tr hh-head-row"><span>품목</span><span>한 달</span><span>절약</span></div>' +
+        bought.map(rowHtml).join('') +
+        skipped.map(rowHtml).join('') +
+      '</div>';
+  }
+
+  function selectHousehold(i) {
+    hhIndex = i;
+    var tabs = $('hhTabs').querySelectorAll('.hh-tab');
+    Array.prototype.forEach.call(tabs, function (b, j) {
+      b.setAttribute('aria-selected', String(j === hhIndex));
+      b.tabIndex = j === hhIndex ? 0 : -1;
+    });
+    renderHouseholdPanel();
+  }
+
+  function renderHouseholdTabs() {
+    var h = state.data.households;
+    if (!h) return;
+    $('hhKicker').textContent = h.kicker;
+    $('hhTitle').textContent = h.title;
+    $('hhLead').textContent = h.lead;
+    $('hhFoot').textContent = h.foot;
+
+    var tabs = h.tabs;
+    var box = $('hhTabs');
+    box.innerHTML = '';
+    tabs.forEach(function (t, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hh-tab';
+      b.id = 'hh-tab-' + t.id;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(i === hhIndex));
+      b.setAttribute('aria-controls', 'hhPanel');
+      b.tabIndex = i === hhIndex ? 0 : -1;
+      b.textContent = t.label;
+      b.addEventListener('click', function () { selectHousehold(i); });
+      b.addEventListener('keydown', function (ev) {
+        var next = null;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (i + 1) % tabs.length;
+        else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (i - 1 + tabs.length) % tabs.length;
+        else if (ev.key === 'Home') next = 0;
+        else if (ev.key === 'End') next = tabs.length - 1;
+        if (next === null) return;
+        ev.preventDefault();
+        selectHousehold(next);
+        $('hh-tab-' + tabs[next].id).focus();
+      });
+      box.appendChild(b);
+    });
+    renderHouseholdPanel();
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     loadData().then(function (data) {
@@ -484,6 +666,8 @@
       renderSchedule();
       renderChips();
       renderItems();
+      renderCheatsheet();
+      renderHouseholdTabs();
       renderDeals();
 
       if (alreadyUnlocked()) {
