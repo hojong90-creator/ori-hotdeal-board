@@ -6,6 +6,13 @@
 - 보드: 생필품 기준가표(검색·카테고리 필터·이미지 저장) + 오늘의 핫딜 & 알림 시간표 + 방·블로그 링크
 - 빌드 없음: `index.html`, `style.css`, `app.js`, `data.json` 만으로 동작 (GitHub Pages·Vercel 등 정적 호스팅에 그대로 올리면 됩니다)
 
+## 접속 주소
+
+- 운영 주소(Vercel, GitHub `main` 브랜치와 자동 배포): <https://ori-hotdeal-board.vercel.app/>
+- 저장소: <https://github.com/hojong90-creator/ori-hotdeal-board>
+
+`main` 에 푸시하면 Vercel 이 자동으로 다시 배포합니다.
+
 ## 구조
 
 | 파일 | 역할 |
