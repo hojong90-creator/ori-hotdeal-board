@@ -504,6 +504,117 @@
     return '오리아빠_생필품_기준가표' + (stamp ? '_' + stamp : '') + '.png';
   }
 
+  /* ---------------- 이미지 저장 (카톡 인앱 브라우저 대응) ---------------- */
+  // 카카오톡·네이버·인스타그램 같은 인앱 브라우저는 blob: 주소 + <a download> 를
+  // "지원하지 않는 파일 형식입니다" 로 막습니다. 그런 곳에서는 파일을 내려받는 대신
+  // 이미지를 화면에 띄워 길게 눌러 저장(사진첩 저장)하도록 안내합니다.
+  var IN_APP_UA = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|Snapchat|Twitter|Pinterest|everytimeApp|;\s*wv\)/i;
+
+  function isInAppBrowser() {
+    var ua = navigator.userAgent || '';
+    if (/Whale\//i.test(ua)) return false; // 네이버 웨일은 일반 브라우저
+    return IN_APP_UA.test(ua);
+  }
+
+  function canDownload() {
+    return 'download' in document.createElement('a');
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(',');
+    var mime = /data:([^;]+)/.exec(parts[0]);
+    var bin = atob(parts[1]);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: (mime && mime[1]) || 'image/png' });
+  }
+
+  function dataUrlToFile(dataUrl, name) {
+    try {
+      return new File([dataUrlToBlob(dataUrl)], name, { type: 'image/png' });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var imgModal = { dataUrl: '', file: null, prevFocus: null };
+
+  function openImageModal(dataUrl, name) {
+    var modal = $('imgModal');
+    imgModal.dataUrl = dataUrl;
+    imgModal.file = dataUrlToFile(dataUrl, name);
+    imgModal.prevFocus = document.activeElement;
+
+    $('imgModalImg').src = dataUrl;
+
+    // 파일 공유를 지원하는 브라우저에서만 '공유하기'를 보여 줍니다
+    var shareBtn = $('imgShareBtn');
+    var canShare = !!(imgModal.file && navigator.share && navigator.canShare &&
+      navigator.canShare({ files: [imgModal.file] }));
+    shareBtn.hidden = !canShare;
+    $('imgModalFoot').hidden = !canShare;
+
+    modal.hidden = false;
+    document.documentElement.classList.add('is-img-modal');
+
+    var close = $('imgModalClose');
+    try { close.focus({ preventScroll: true }); } catch (e) { close.focus(); }
+  }
+
+  function closeImageModal() {
+    var modal = $('imgModal');
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.documentElement.classList.remove('is-img-modal');
+    $('imgModalImg').removeAttribute('src'); // dataURL 메모리 해제
+    imgModal.dataUrl = '';
+    imgModal.file = null;
+    var prev = imgModal.prevFocus;
+    imgModal.prevFocus = null;
+    if (prev && prev.focus) {
+      try { prev.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+    }
+  }
+
+  function trapModalFocus(ev) {
+    var card = $('imgModal').querySelector('.img-modal-card');
+    var nodes = card.querySelectorAll('button');
+    var list = Array.prototype.filter.call(nodes, function (n) { return n.offsetParent !== null; });
+    if (!list.length) return;
+    var first = list[0];
+    var last = list[list.length - 1];
+    if (ev.shiftKey && document.activeElement === first) {
+      ev.preventDefault(); last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault(); first.focus();
+    }
+  }
+
+  function shareImage() {
+    var file = imgModal.file;
+    if (!file || !navigator.share || !navigator.canShare || !navigator.canShare({ files: [file] })) return;
+    navigator.share({ files: [file], title: '오리아빠 생필품 기준가표' }).then(function () {
+      closeImageModal();
+    }).catch(function () { /* 사용자가 공유를 취소한 경우 */ });
+  }
+
+  function downloadBlob(blob, name) {
+    // base64 data URL 대신 Blob URL 로 내려받아야 모바일 브라우저에서도 파일명이 유지됩니다
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    // 다운로드가 시작될 시간을 넉넉히 주고 나서 해제합니다
+    setTimeout(function () {
+      if (URL.revokeObjectURL) URL.revokeObjectURL(url);
+    }, 30000);
+  }
+
   function saveImage() {
     var d = state.data;
     var btn = $('saveImgBtn');
@@ -512,24 +623,20 @@
     Promise.all([ensureFonts(), loadImage('assets/ori-mascot.png')])
       .then(function (r) {
         var canvas = buildPoster(r[1]);
-        return canvasToBlob(canvas);
-      })
-      .then(function (blob) {
-        // base64 data URL 대신 Blob URL 로 내려받아야 모바일 브라우저에서도 파일명이 유지됩니다
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = posterFileName(d.site.updated);
-        a.rel = 'noopener';
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        // 다운로드가 시작될 시간을 넉넉히 주고 나서 해제합니다
-        setTimeout(function () {
-          if (URL.revokeObjectURL) URL.revokeObjectURL(url);
-        }, 30000);
-        toast('기준표 이미지를 저장했습니다');
+        var name = posterFileName(d.site.updated);
+
+        // 인앱 브라우저(카카오톡 등)와 download 미지원 환경: 다운로드 대신 이미지 모달
+        if (isInAppBrowser() || !canDownload()) {
+          var dataUrl = canvas.toDataURL('image/png');
+          canvas.width = canvas.height = 0; // 캔버스 비트맵 해제
+          openImageModal(dataUrl, name);
+          return null;
+        }
+
+        return canvasToBlob(canvas).then(function (blob) {
+          downloadBlob(blob, name);
+          toast('기준표 이미지를 저장했습니다');
+        });
       })
       .catch(function () {
         toast('이미지를 만들지 못했습니다. 브라우저를 최신으로 업데이트해 주세요.');
@@ -779,6 +886,14 @@
       });
       $('saveImgBtn').addEventListener('click', saveImage);
       $('toggleItemsBtn').addEventListener('click', toggleTable);
+      $('imgModalClose').addEventListener('click', closeImageModal);
+      $('imgModalDim').addEventListener('click', closeImageModal);
+      $('imgShareBtn').addEventListener('click', shareImage);
+      document.addEventListener('keydown', function (ev) {
+        if ($('imgModal').hidden) return;
+        if (ev.key === 'Escape') { ev.preventDefault(); closeImageModal(); }
+        else if (ev.key === 'Tab') trapModalFocus(ev);
+      });
       setTableOpen(false);
     }).catch(function () {
       document.body.innerHTML =

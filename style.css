@@ -582,3 +582,71 @@ footer.bottom { margin-top: 46px; padding-top: 24px; border-top: 1px solid var(-
   .hh-tr { grid-template-columns: minmax(0, 1fr) 90px 100px; padding: 11px 16px; }
   .hh-name { font-size: 13.5px; }
 }
+
+/* ---------------- 인앱 브라우저용 이미지 저장 모달 ---------------- */
+html.is-img-modal, html.is-img-modal body { overflow: hidden; }
+
+.img-modal {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px;
+}
+.img-modal[hidden] { display: none; }
+.img-modal-dim {
+  position: absolute; inset: 0;
+  background: rgba(15, 23, 42, .78);
+}
+.img-modal-card {
+  position: relative; display: flex; flex-direction: column;
+  width: 100%; max-width: 420px; max-height: 100%;
+  background: var(--white); border-radius: var(--radius-lg); overflow: hidden;
+  box-shadow: 0 24px 64px -18px rgba(15, 23, 42, .55);
+  animation: imgModalIn .18s ease-out;
+}
+@keyframes imgModalIn {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.img-modal-head {
+  flex: 0 0 auto; display: flex; align-items: flex-start; gap: 10px;
+  padding: 14px 12px 13px 16px; border-bottom: 1px solid var(--line);
+}
+.img-modal-text { flex: 1 1 auto; min-width: 0; }
+.img-modal-title {
+  margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink);
+}
+.img-modal-sub {
+  margin: 3px 0 0; font-size: 11.5px; color: var(--ink-3);
+  line-height: 1.5; word-break: keep-all;
+}
+.img-modal-close {
+  flex: 0 0 auto; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--white); color: var(--ink-2);
+  border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700;
+}
+.img-modal-close:hover { background: var(--surface); }
+.img-modal-close:active { background: var(--surface-2); }
+.img-modal-body {
+  flex: 1 1 auto; min-height: 0; display: flex;
+  padding: 12px; background: var(--surface); overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* 길게 눌러 저장 메뉴가 뜨도록 선택·콜아웃을 막지 않습니다 */
+.img-modal-img {
+  display: block; margin: auto;
+  width: auto; height: auto; max-width: 100%; max-height: 100%;
+  border-radius: 10px; box-shadow: 0 6px 18px -12px rgba(15, 23, 42, .45);
+  -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default;
+  -webkit-user-drag: none;
+}
+.img-modal-foot {
+  flex: 0 0 auto; display: flex; justify-content: center;
+  padding: 12px 16px; border-top: 1px solid var(--line);
+}
+.img-modal-foot[hidden], .img-modal-foot .btn[hidden] { display: none; }
+
+@media (max-width: 379px) {
+  .img-modal { padding: 8px; }
+  .img-modal-title { font-size: 13px; }
+  .img-modal-sub { font-size: 11px; }
+}

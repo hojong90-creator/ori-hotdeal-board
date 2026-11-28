@@ -160,6 +160,26 @@
   </div>
 </main>
 
+<!-- ③ 인앱 브라우저(카카오톡 등)에서 기준표 이미지를 길게 눌러 저장하는 모달 -->
+<div class="img-modal" id="imgModal" hidden>
+  <div class="img-modal-dim" id="imgModalDim"></div>
+  <div class="img-modal-card" role="dialog" aria-modal="true" aria-labelledby="imgModalTitle" aria-describedby="imgModalSub">
+    <div class="img-modal-head">
+      <div class="img-modal-text">
+        <p class="img-modal-title" id="imgModalTitle">이미지를 길게 눌러 저장하세요</p>
+        <p class="img-modal-sub" id="imgModalSub">카카오톡 메뉴에서 ‘이미지 저장’을 누르면 사진첩에 저장됩니다.</p>
+      </div>
+      <button class="img-modal-close" id="imgModalClose" type="button">닫기</button>
+    </div>
+    <div class="img-modal-body">
+      <img class="img-modal-img" id="imgModalImg" alt="오리아빠 생필품 기준가표" draggable="false">
+    </div>
+    <div class="img-modal-foot" id="imgModalFoot" hidden>
+      <button class="btn btn-save btn-fit" id="imgShareBtn" type="button" hidden>공유하기</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="app.js"></script>
