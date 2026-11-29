@@ -293,6 +293,28 @@
   /* ---------------- canvas poster (3열 바둑판) ---------------- */
   var FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
 
+  // 카톡방 QR (29x29, 오류정정 M). 외부 이미지를 불러오지 않고 매트릭스를 직접 그려
+  // canvas 가 다른 출처 이미지로 오염(tainted)되지 않게 합니다.
+  var KAKAO_QR_URL = "https://open.kakao.com/o/pa3iv4Ki";
+  var KAKAO_QR_SIZE = 29;
+  var KAKAO_QR_DATA = [
+    '1111111011101001101010111111110000010111100001101001000001' +
+    '1011101011100001100110101110110111010000110001101101011101' +
+    '1011101011111011101100101110110000010010000011000101000001' +
+    '1111111010101010101010111111100000000010001011000000000000' +
+    '1001111110111100111001001011111101000000001001111000010110' +
+    '0110101011101101000000110010010110101100111001101000001001' +
+    '1110011010111101100110110000100000100100101100000001111111' +
+    '0010011000011101001101011010111111000000110001011010110101' +
+    '0001101101010010000110010100010000000000111110111000010110' +
+    '1101101001101001011101111100111101000111100110000010011100' +
+    '1101011111101110111011111111000000000101100100000100011000' +
+    '1111111010010011001110101100010000010101100100101100010011' +
+    '1011101010110111000111111101110111010110001010110110100001' +
+    '1011101001110011101101011011110000010000110110000000101101' +
+    '11111110111011011001101000000'
+  ].join('');
+
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -343,7 +365,7 @@
     var tileW = Math.floor((W - pad * 2 - gap * (cols - 1)) / cols); // 322
     var tileH = 176;
     var headH = 170;
-    var footH = 80;
+    var footH = 320;
     var rows = Math.ceil(items.length / cols);
     var gridH = rows * tileH + (rows - 1) * gap;
     var H = headH + gridH + footH;
@@ -450,26 +472,70 @@
       ctx.fillText(item.unitRule, ix + 10, by + 18);
     });
 
-    // 푸터
+    // 푸터: 카톡방 QR 코드
     var fy = headH + gridH;
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, fy, W, footH);
     ctx.fillStyle = '#E6E9EF';
     ctx.fillRect(0, fy, W, 1);
 
+    // QR 은 주소가 KAKAO_QR_URL 과 같을 때만 그립니다 (다른 주소를 잘못된 QR 로 담지 않도록)
+    var qrOn = String((d.links && d.links.kakao) || '').trim() === KAKAO_QR_URL;
+    var modulePx = 7;                                   // QR 한 칸 7px → 259px
+    var quietZone = 4;                                  // QR 규격이 요구하는 여백(모듈 수)
+    var qrW = (KAKAO_QR_SIZE + quietZone * 2) * modulePx;
+    var cardPad = 10;
+    var cardSize = qrW + cardPad * 2;
+    var cardX = W - pad - cardSize;
+    var cardY = fy + Math.round((footH - cardSize) / 2);
+    var textMaxW = qrOn ? cardX - pad - 32 : W - pad * 2;
+
+    if (qrOn) {
+      ctx.fillStyle = '#FFFFFF';
+      roundRect(ctx, cardX, cardY, cardSize, cardSize, 18);
+      ctx.fill();
+      ctx.strokeStyle = '#E9EDF2';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, cardX + 0.75, cardY + 0.75, cardSize - 1.5, cardSize - 1.5, 18);
+      ctx.stroke();
+
+      // 검은 모듈을 직접 그립니다. 외부 이미지가 없어 로딩 대기도, canvas 오염도 없습니다.
+      var qx = cardX + cardPad;
+      var qy = cardY + cardPad;
+      ctx.fillStyle = '#0B1220';
+      for (var qr = 0; qr < KAKAO_QR_SIZE; qr++) {
+        for (var qc = 0; qc < KAKAO_QR_SIZE; qc++) {
+          if (KAKAO_QR_DATA.charAt(qr * KAKAO_QR_SIZE + qc) === '1') {
+            ctx.fillRect(qx + (qc + quietZone) * modulePx, qy + (qr + quietZone) * modulePx, modulePx, modulePx);
+          }
+        }
+      }
+    }
+
     ctx.textAlign = 'left';
     ctx.fillStyle = '#0F172A';
-    ctx.font = '800 19px ' + FONT;
-    ctx.fillText(d.site.title, pad, fy + 32);
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '600 17px ' + FONT;
-    ctx.fillText('카톡 ' + d.links.kakao.replace(/^https?:\/\//, ''), pad, fy + 58);
+    var ts = fitText(ctx, d.site.title, textMaxW, 24, '800', FONT);
+    ctx.font = '800 ' + ts + 'px ' + FONT;
+    ctx.fillText(d.site.title, pad, fy + 106);
 
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = '#64748B';
     ctx.font = '600 17px ' + FONT;
-    ctx.fillText('기준일 ' + d.site.updated, W - pad, fy + 32);
-    ctx.textAlign = 'left';
+    ctx.fillText(d.site.subtitle + ' · 기준일 ' + d.site.updated, pad, fy + 138);
+
+    if (qrOn) {
+      ctx.fillStyle = '#FF6B00';
+      ctx.font = '800 20px ' + FONT;
+      ctx.fillText('QR을 스캔하면 카톡 핫딜방으로 바로 입장', pad, fy + 202);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '600 16px ' + FONT;
+      ctx.fillText('휴대폰 카메라나 카톡 코드 스캔으로 비춰 주세요', pad, fy + 232);
+    } else {
+      // 주소가 바뀌어 QR 을 그릴 수 없을 때는 잘못된 QR 대신 주소를 글자로 남깁니다
+      ctx.fillStyle = '#FF6B00';
+      ctx.font = '700 18px ' + FONT;
+      ctx.fillText('카톡 ' + String(d.links.kakao).replace(/^https?:\/\//, ''), pad, fy + 202);
+    }
 
     return canvas;
   }
