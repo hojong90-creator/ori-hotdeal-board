@@ -2,8 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F2F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="description" content="오리아빠 초특가 알림방 멤버 전용 생필품 최저가 기준표. 18품목 기준가와 오늘의 핫딜 시간표.">
 <title>생필품 최저가 기준표 | 오리아빠 초특가 알림방</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -12,14 +14,13 @@
 </head>
 <body>
 
-<header class="top">
+<header class="top" id="topBar">
   <div class="top-inner">
-    <div class="brand">
-      <span class="brand-dot" aria-hidden="true"></span>
-      <span class="brand-name">오리아빠 초특가 알림방</span>
-      <span class="brand-season" id="seasonTag">시즌 1</span>
-    </div>
-    <button class="lock-btn" id="lockBtn" type="button" hidden>잠금</button>
+    <div class="top-title" id="topTitle"></div>
+    <span class="season-pill" id="seasonTag">시즌 1</span>
+    <button class="icon-btn" id="lockBtn" type="button" aria-label="잠금" title="잠금" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="3.2"></rect><path d="M8.2 10.4V8.2a3.8 3.8 0 0 1 7.6 0v2.2"></path></svg>
+    </button>
   </div>
 </header>
 
@@ -27,7 +28,7 @@
 <section id="gate">
   <div class="gate-card">
     <img class="gate-mascot" id="gateMascot" src="assets/ori-mascot.png" width="480" height="732" alt="장바구니를 든 오리아빠 캐릭터" draggable="false">
-    <p class="eyebrow">방 멤버 전용</p>
+    <p class="gate-kicker">방 멤버 전용</p>
     <h1 class="gate-title">생필품 최저가 기준표</h1>
     <p class="gate-sub" id="gateHint">방 공지에 적힌 시즌 1 비밀번호를 입력하면 18품목 기준표가 열립니다.</p>
 
@@ -39,11 +40,11 @@
                placeholder="공지에 적힌 비밀번호">
       </div>
       <p class="gate-error" id="gateError" role="alert"></p>
-      <button class="btn btn-primary btn-fit" id="unlockBtn" type="submit">기준표 열기</button>
+      <button class="btn btn-primary btn-block" id="unlockBtn" type="submit">기준표 열기</button>
     </form>
 
     <p class="gate-notice" id="gateNotice">비밀번호는 카톡방 상단 공지에 있습니다.</p>
-    <a class="btn btn-kakao btn-fit" id="gateKakao" href="https://open.kakao.com/o/pa3iv4Ki" target="_blank" rel="noopener">카톡방 바로 입장하기</a>
+    <a class="btn btn-kakao btn-block" id="gateKakao" href="https://open.kakao.com/o/pa3iv4Ki" target="_blank" rel="noopener">카톡방 바로 입장하기</a>
   </div>
 </section>
 
@@ -53,14 +54,9 @@
 
     <section class="hero">
       <div class="hero-text">
-        <p class="eyebrow" id="heroKicker">2026.11 기준</p>
+        <p class="kicker" id="heroKicker"></p>
         <h1 class="hero-title">이 가격 이하면<br>사면 됩니다</h1>
-        <p class="hero-sub" id="heroSub">생필품 18품목 기준가를 한 번에 정리했습니다.</p>
-        <div class="hero-meta">
-          <span class="meta-item"><b id="heroCount">18</b>품목</span>
-          <span class="meta-sep" aria-hidden="true"></span>
-          <span class="meta-item">기준일 <b id="heroDate">2026.11</b></span>
-        </div>
+        <p class="hero-sub" id="heroSub"></p>
       </div>
       <div class="hero-art">
         <img id="heroMascot" src="assets/ori-mascot.png" width="480" height="732" alt="장바구니를 든 오리아빠 캐릭터" draggable="false">
@@ -69,31 +65,31 @@
 
     <section class="section" aria-labelledby="trustTitle">
       <div class="section-head">
-        <p class="kicker">기준 안내</p>
-        <h2 class="section-title" id="trustTitle">기준가는 이렇게 잡았습니다</h2>
+        <p class="section-kicker">기준 안내</p>
+        <h2 class="section-title" id="trustTitle"></h2>
       </div>
-      <div class="trust" id="trust"></div>
+      <div class="group" id="trust"></div>
     </section>
 
     <section class="section" aria-labelledby="schedTitle">
       <div class="section-head">
-        <p class="kicker">알림 시간</p>
-        <h2 class="section-title" id="schedTitle">오늘의 핫딜 시간표</h2>
+        <p class="section-kicker">알림 시간</p>
+        <h2 class="section-title" id="schedTitle"></h2>
       </div>
-      <div class="sched" id="sched"></div>
+      <div class="group" id="sched"></div>
       <p class="section-foot" id="schedNote"></p>
     </section>
 
     <section class="section" aria-labelledby="tableTitle">
       <div class="section-head">
-        <p class="kicker">기준가표</p>
+        <p class="section-kicker">기준가표</p>
         <h2 class="section-title" id="tableTitle">생필품 기준가표</h2>
         <p class="section-note" id="itemCount"></p>
       </div>
 
-      <div class="table-actions">
-        <button class="btn btn-save btn-fit" id="saveImgBtn" type="button">기준표 이미지 저장</button>
-        <button class="btn btn-ghost btn-fit" id="toggleItemsBtn" type="button" aria-expanded="false" aria-controls="priceList">18품목 전체 보기</button>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveImgBtn" type="button">기준표 이미지 저장</button>
+        <button class="btn btn-plain" id="toggleItemsBtn" type="button" aria-expanded="false" aria-controls="priceList">18품목 전체 보기</button>
       </div>
 
       <!-- 18품목 리스트는 처음에는 접어 두고, 위 버튼으로 펼칩니다 -->
@@ -113,27 +109,31 @@
 
     <section class="section" aria-labelledby="cheatTitle">
       <div class="section-head">
-        <p class="kicker" id="cheatKicker"></p>
+        <p class="section-kicker" id="cheatKicker"></p>
         <h2 class="section-title" id="cheatTitle"></h2>
       </div>
 
-      <div class="cal" id="cal"></div>
+      <div class="group" id="cal"></div>
 
-      <div class="skip">
-        <p class="skip-title" id="skipTitle"></p>
+      <p class="group-head" id="skipTitle"></p>
+      <div class="group">
         <ul class="skip-list" id="skipList"></ul>
       </div>
 
-      <h3 class="sub-title" id="checkTitle"></h3>
-      <ol class="checks" id="checks"></ol>
+      <p class="group-head" id="checkTitle"></p>
+      <div class="group">
+        <ol class="checks" id="checks"></ol>
+      </div>
 
-      <h3 class="sub-title" id="memberTitle"></h3>
-      <div class="members" id="members"></div>
+      <p class="group-head" id="memberTitle"></p>
+      <div class="group">
+        <div class="members" id="members"></div>
+      </div>
     </section>
 
     <section class="section" aria-labelledby="hhTitle">
       <div class="section-head">
-        <p class="kicker" id="hhKicker"></p>
+        <p class="section-kicker" id="hhKicker"></p>
         <h2 class="section-title" id="hhTitle"></h2>
       </div>
 
@@ -143,15 +143,15 @@
 
     <section class="section" aria-labelledby="dealsTitle">
       <div class="section-head">
-        <p class="kicker">실시간</p>
-        <h2 class="section-title" id="dealsTitle">오늘의 핫딜</h2>
+        <p class="section-kicker">실시간</p>
+        <h2 class="section-title" id="dealsTitle"></h2>
       </div>
       <div class="deals" id="deals"></div>
     </section>
 
     <footer class="bottom">
       <div class="foot-links">
-        <a class="btn btn-kakao btn-fit" id="footKakao" href="https://open.kakao.com/o/pa3iv4Ki" target="_blank" rel="noopener">카톡방 바로 입장하기</a>
+        <a class="btn btn-kakao btn-block" id="footKakao" href="https://open.kakao.com/o/pa3iv4Ki" target="_blank" rel="noopener">카톡방 바로 입장하기</a>
       </div>
       <p class="disclaimer" id="disclaimer"></p>
       <p class="foot-brand" id="footBrand">오리아빠 초특가 알림방</p>
@@ -160,27 +160,33 @@
   </div>
 </main>
 
-<!-- ③ 인앱 브라우저(카카오톡 등)에서 기준표 이미지를 길게 눌러 저장하는 모달 -->
-<div class="img-modal" id="imgModal" hidden>
-  <div class="img-modal-dim" id="imgModalDim"></div>
-  <div class="img-modal-card" role="dialog" aria-modal="true" aria-labelledby="imgModalTitle" aria-describedby="imgModalSub">
-    <div class="img-modal-head">
-      <div class="img-modal-text">
-        <p class="img-modal-title" id="imgModalTitle">이미지를 길게 눌러 저장하세요</p>
-        <p class="img-modal-sub" id="imgModalSub">카카오톡 메뉴에서 ‘이미지 저장’을 누르면 사진첩에 저장됩니다.</p>
+<!-- ③ 인앱 브라우저(카카오톡 등)에서 기준표 이미지를 길게 눌러 저장하는 시트 -->
+<div class="sheet" id="imgModal" hidden>
+  <div class="sheet-dim" id="imgModalDim"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="imgModalTitle" aria-describedby="imgModalSub">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-text">
+        <p class="sheet-title" id="imgModalTitle">이미지를 길게 눌러 저장하세요</p>
+        <p class="sheet-sub" id="imgModalSub">카카오톡 메뉴에서 ‘이미지 저장’을 누르면 사진첩에 저장됩니다.</p>
       </div>
-      <button class="img-modal-close" id="imgModalClose" type="button">닫기</button>
+      <button class="icon-btn sheet-close" id="imgModalClose" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2"></path></svg>
+      </button>
     </div>
-    <div class="img-modal-body">
-      <img class="img-modal-img" id="imgModalImg" alt="오리아빠 생필품 기준가표" draggable="false">
+    <div class="sheet-body">
+      <img class="sheet-img" id="imgModalImg" alt="오리아빠 생필품 기준가표" draggable="false">
     </div>
-    <div class="img-modal-foot" id="imgModalFoot" hidden>
-      <button class="btn btn-save btn-fit" id="imgShareBtn" type="button" hidden>공유하기</button>
+    <div class="sheet-foot" id="imgModalFoot" hidden>
+      <button class="btn btn-primary btn-block" id="imgShareBtn" type="button" hidden>공유하기</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-ico" aria-hidden="true"></span>
+  <span id="toastMsg"></span>
+</div>
 
 <script src="app.js"></script>
 </body>

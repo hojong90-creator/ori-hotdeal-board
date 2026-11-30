@@ -26,7 +26,8 @@
   var toastTimer = null;
   function toast(msg) {
     var el = $('toast');
-    el.textContent = msg;
+    var txt = $('toastMsg');
+    if (txt) txt.textContent = msg; else el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
@@ -54,11 +55,12 @@
     window.scrollTo(0, 0);
   }
 
-  function showGate() {
+  function showGate(focusInput) {
     $('gate').hidden = false;
     $('board').hidden = true;
     $('lockBtn').hidden = true;
     window.scrollTo(0, 0);
+    if (!focusInput) return;
     try { $('passInput').focus({ preventScroll: true }); } catch (e) { $('passInput').focus(); }
   }
 
@@ -110,17 +112,18 @@
   function renderStatic() {
     var d = state.data;
     var n = d.items.length;
+    var apN = ((d.appliances && d.appliances.items) || []).length;
     $('seasonTag').textContent = '시즌 ' + d.site.season;
+    $('topTitle').textContent = d.site.title;
     $('gateNotice').textContent = d.site.gateNotice;
     $('gateHint').textContent = d.site.gateHint;
     $('gateKakao').href = d.links.kakao;
     $('gateKakao').textContent = d.links.kakaoLabel;
     $('footKakao').href = d.links.kakao;
     $('footKakao').textContent = d.links.kakaoLabel;
-    $('heroKicker').textContent = d.site.updated + ' 기준';
-    $('heroCount').textContent = n;
-    $('heroDate').textContent = d.site.updated;
-    $('heroSub').textContent = '생필품 ' + n + '품목, 생활가전 ' + ((d.appliances && d.appliances.items) || []).length + '품목. 쿠팡 판매가 기준.';
+    $('heroKicker').textContent = d.site.title + ' 시즌 ' + d.site.season;
+    $('heroSub').innerHTML = '생필품 ' + n + '품목, 생활가전 ' + apN + '품목 ' +
+      '<span class="hero-date">기준일 ' + esc(d.site.updated) + '</span>';
     $('disclaimer').textContent = d.footer.disclaimer;
     $('footBrand').textContent = d.site.title + ' 시즌 ' + d.site.season;
     document.title = d.site.subtitle + ' | ' + d.site.title;
@@ -136,10 +139,10 @@
     $('trustTitle').textContent = t.title;
     var box = $('trust');
     box.innerHTML = t.points.map(function (p) {
-      return '<div class="trust-row">' +
-        '<span class="trust-no">' + esc(p.no) + '</span>' +
-        '<div><p class="trust-head">' + esc(p.head) + '</p>' +
-        '<p class="trust-body">' + esc(p.body) + '</p></div>' +
+      return '<div class="row">' +
+        '<span class="row-num">' + esc(p.no) + '</span>' +
+        '<div class="row-main"><p class="row-title">' + esc(p.head) + '</p>' +
+        '<p class="row-sub">' + esc(p.body) + '</p></div>' +
         '</div>';
     }).join('');
   }
@@ -154,7 +157,6 @@
         '<span class="sched-label">' + esc(slot.label) + '</span>' +
         (slot.detail ? '<span class="sched-detail">' + esc(slot.detail) + '</span>' : '') +
         '</div>' +
-        '<span class="sched-bar" aria-hidden="true"></span>' +
         '</div>';
     }).join('');
     $('schedNote').textContent = s.note;
@@ -604,6 +606,7 @@
   }
 
   var imgModal = { dataUrl: '', file: null, prevFocus: null };
+  var modalTimer = null;
 
   function openImageModal(dataUrl, name) {
     var modal = $('imgModal');
@@ -620,8 +623,13 @@
     shareBtn.hidden = !canShare;
     $('imgModalFoot').hidden = !canShare;
 
+    clearTimeout(modalTimer);
     modal.hidden = false;
     document.documentElement.classList.add('is-img-modal');
+    // hidden 을 풀어 레이아웃을 잡은 뒤 시트가 올라오도록 한 프레임 미룹니다
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { modal.classList.add('is-open'); });
+    });
 
     var close = $('imgModalClose');
     try { close.focus({ preventScroll: true }); } catch (e) { close.focus(); }
@@ -630,20 +638,24 @@
   function closeImageModal() {
     var modal = $('imgModal');
     if (modal.hidden) return;
-    modal.hidden = true;
+    modal.classList.remove('is-open');
     document.documentElement.classList.remove('is-img-modal');
-    $('imgModalImg').removeAttribute('src'); // dataURL 메모리 해제
-    imgModal.dataUrl = '';
-    imgModal.file = null;
-    var prev = imgModal.prevFocus;
-    imgModal.prevFocus = null;
-    if (prev && prev.focus) {
-      try { prev.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
-    }
+    clearTimeout(modalTimer);
+    modalTimer = setTimeout(function () {
+      modal.hidden = true;
+      $('imgModalImg').removeAttribute('src'); // dataURL 메모리 해제
+      imgModal.dataUrl = '';
+      imgModal.file = null;
+      var prev = imgModal.prevFocus;
+      imgModal.prevFocus = null;
+      if (prev && prev.focus) {
+        try { prev.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+      }
+    }, 380);
   }
 
   function trapModalFocus(ev) {
-    var card = $('imgModal').querySelector('.img-modal-card');
+    var card = $('imgModal').querySelector('.sheet-card');
     var nodes = card.querySelectorAll('button');
     var list = Array.prototype.filter.call(nodes, function (n) { return n.offsetParent !== null; });
     if (!list.length) return;
@@ -828,7 +840,7 @@
     function rowHtml(r) {
       return '<div class="hh-tr' + (r.q ? '' : ' is-off') + '">' +
         '<div class="hh-name">' + esc(r.item.name) +
-          (r.q ? '<span class="hh-sub">정가 ' + wonText(r.reg) + ', 기준가 ' + wonText(r.ref) + '</span>' : '') +
+          (r.q ? '<span class="hh-sub">정가 ' + wonText(r.reg) + ', 기준 ' + wonText(r.ref) + '</span>' : '') +
         '</div>' +
         '<span class="hh-qty">' + qtyLabel(r.q, r.unit) + '</span>' +
         '<span class="hh-cut">' + (r.q ? wonText(r.cut) : '제외') + '</span>' +
@@ -940,11 +952,21 @@
       }
 
       $('gateForm').addEventListener('submit', handleSubmit);
+
+      var topBar = $('topBar');
+      function syncTopBar() {
+        if (!topBar) return;
+        var y = window.scrollY || window.pageYOffset || 0;
+        topBar.classList.toggle('is-scrolled', y > 12);
+      }
+      window.addEventListener('scroll', syncTopBar, { passive: true });
+      window.addEventListener('resize', syncTopBar);
+      syncTopBar();
       $('lockBtn').addEventListener('click', function () {
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         $('passInput').value = '';
         $('gateError').textContent = '';
-        showGate();
+        showGate(true);
       });
       $('searchInput').addEventListener('input', function (ev) {
         state.query = ev.target.value;
