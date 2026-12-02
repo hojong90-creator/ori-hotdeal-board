@@ -86,7 +86,15 @@
       "examples": [
         "코멧 순백 3겹 30m 30롤 11,990원",
         "코멧 코지 파우더 30m 30롤 10,730원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "롤",
+        "refQty": 30,
+        "per": 1,
+        "perLabel": "롤당",
+        "pricePlaceholder": "예: 9,800",
+        "qtyPlaceholder": "예: 24"
+      }
     },
     {
       "id": 2,
@@ -103,7 +111,15 @@
       "examples": [
         "코멧 오리지널 100매 10팩 10,890원",
         "베베앙 오리지널 100매 10팩 13,300원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "매",
+        "refQty": 1000,
+        "per": 100,
+        "perLabel": "100매당",
+        "pricePlaceholder": "예: 9,900",
+        "qtyPlaceholder": "예: 1,000"
+      }
     },
     {
       "id": 3,
@@ -120,7 +136,15 @@
       "examples": [
         "크리넥스 안심 3겹 150매 6롤 10,050원",
         "잘풀리는집 뽑아쓰는 150매 12개 20,370원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "매",
+        "refQty": 900,
+        "per": 10,
+        "perLabel": "10매당",
+        "pricePlaceholder": "예: 8,900",
+        "qtyPlaceholder": "예: 900"
+      }
     },
     {
       "id": 4,
@@ -137,7 +161,15 @@
       "examples": [
         "퐁퐁 오렌지 친환경 1.2L 3,250원",
         "참그린 뽀드득 1.2L 3,860원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "ml",
+        "refQty": 1200,
+        "per": 100,
+        "perLabel": "100ml당",
+        "pricePlaceholder": "예: 1,900",
+        "qtyPlaceholder": "예: 1,200"
+      }
     },
     {
       "id": 5,
@@ -154,7 +186,15 @@
       "examples": [
         "액츠 퍼펙트 베이킹소다 2L 6,240원",
         "무궁화 오클린 2L 7,480원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "ml",
+        "refQty": 2000,
+        "per": 100,
+        "perLabel": "100ml당",
+        "pricePlaceholder": "예: 5,900",
+        "qtyPlaceholder": "예: 2,000"
+      }
     },
     {
       "id": 6,
@@ -171,7 +211,15 @@
       "examples": [
         "탐사 6배 캡슐 100개입 16,140원 (개당 161원)",
         "겟잇클린 100개입 18,700원 (개당 187원)"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "캡슐",
+        "refQty": 1,
+        "per": 1,
+        "perLabel": "캡슐당",
+        "pricePlaceholder": "예: 15,900",
+        "qtyPlaceholder": "예: 100"
+      }
     },
     {
       "id": 7,
@@ -188,7 +236,15 @@
       "examples": [
         "샤프란 핑크센세이션 2.1L 6개 16,800원 (개당 2,800원)",
         "포린스 아로마실크 2.1L 2개 6,960원 (개당 3,480원)"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "ml",
+        "refQty": 2100,
+        "per": 100,
+        "perLabel": "100ml당",
+        "pricePlaceholder": "예: 3,400",
+        "qtyPlaceholder": "예: 2,100"
+      }
     },
     {
       "id": 8,
@@ -205,7 +261,15 @@
       "examples": [
         "케라시스 퍼퓸 체리블라썸 1L 6,500원",
         "케라시스 진저오일 1L 6,900원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "ml",
+        "refQty": 1000,
+        "per": 100,
+        "perLabel": "100ml당",
+        "pricePlaceholder": "예: 7,400",
+        "qtyPlaceholder": "예: 1,000"
+      }
     },
     {
       "id": 9,
@@ -222,7 +286,15 @@
       "examples": [
         "도브 시어버터 1L 6,580원",
         "도브 벚꽃블러썸 1kg 7,230원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "ml",
+        "refQty": 1000,
+        "per": 100,
+        "perLabel": "100ml당",
+        "pricePlaceholder": "예: 6,900",
+        "qtyPlaceholder": "예: 1,000"
+      }
     },
     {
       "id": 10,
@@ -239,7 +311,15 @@
       "examples": [
         "2080 진지발리스 150g 10개 16,000원 (개당 1,600원)",
         "2080 퓨어 150g 6개 8,250원 (개당 1,375원)"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "g",
+        "refQty": 150,
+        "per": 100,
+        "perLabel": "100g당",
+        "pricePlaceholder": "예: 16,000",
+        "qtyPlaceholder": "예: 1,500"
+      }
     },
     {
       "id": 11,
@@ -258,7 +338,15 @@
       "examples": [
         "S&G 성인 이중슬림모 12개입 13,800원",
         "SNG 치과전용 12매입 14,070원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "개",
+        "refQty": 12,
+        "per": 1,
+        "perLabel": "개당",
+        "pricePlaceholder": "예: 13,800",
+        "qtyPlaceholder": "예: 12"
+      }
     },
     {
       "id": 12,
@@ -275,7 +363,15 @@
       "examples": [
         "하기스 매직컴포트 4단계 80매 41,800원 (매당 523원)",
         "하기스 매직컴포트 4단계 60매 31,350원 (매당 523원)"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "매",
+        "refQty": 80,
+        "per": 10,
+        "perLabel": "10매당",
+        "pricePlaceholder": "예: 39,900",
+        "qtyPlaceholder": "예: 80"
+      }
     },
     {
       "id": 13,
@@ -292,7 +388,15 @@
       "examples": [
         "풀무원샘물 2L 12병 6,900원",
         "평창수 2L 12병 8,540원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "병",
+        "refQty": 12,
+        "per": 1,
+        "perLabel": "병당",
+        "pricePlaceholder": "예: 6,900",
+        "qtyPlaceholder": "예: 12"
+      }
     },
     {
       "id": 14,
@@ -309,7 +413,15 @@
       "examples": [
         "쌀집총각 2026년산 상등급 10kg 33,900원",
         "산들찬미 2026년산 상등급 10kg 29,900원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "kg",
+        "refQty": 10,
+        "per": 1,
+        "perLabel": "kg당",
+        "pricePlaceholder": "예: 32,900",
+        "qtyPlaceholder": "예: 10"
+      }
     },
     {
       "id": 15,
@@ -326,7 +438,15 @@
       "examples": [
         "햇반 백미 210g 12개 13,900원",
         "햇반 12곡 210g 12개 17,220원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "개",
+        "refQty": 12,
+        "per": 1,
+        "perLabel": "개당",
+        "pricePlaceholder": "예: 13,900",
+        "qtyPlaceholder": "예: 12"
+      }
     },
     {
       "id": 16,
@@ -343,7 +463,15 @@
       "examples": [
         "신라면 5개입 4,150원",
         "농심 신라면 40개입 29,870원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "봉",
+        "refQty": 5,
+        "per": 1,
+        "perLabel": "봉당",
+        "pricePlaceholder": "예: 4,150",
+        "qtyPlaceholder": "예: 5"
+      }
     },
     {
       "id": 17,
@@ -360,7 +488,15 @@
       "examples": [
         "동원 라이트스탠다드 100g 10캔 15,710원",
         "동원 살코기 인워터 100g 10캔 17,270원"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "캔",
+        "refQty": 10,
+        "per": 1,
+        "perLabel": "캔당",
+        "pricePlaceholder": "예: 16,500",
+        "qtyPlaceholder": "예: 10"
+      }
     },
     {
       "id": 18,
@@ -377,7 +513,15 @@
       "examples": [
         "스팸 클래식 200g 9개 24,000원",
         "스팸 클래식 200g 최근 최저 18,600원 (개당 2,067원)"
-      ]
+      ],
+      "unitMeta": {
+        "unit": "개",
+        "refQty": 8,
+        "per": 1,
+        "perLabel": "개당",
+        "pricePlaceholder": "예: 18,600",
+        "qtyPlaceholder": "예: 8"
+      }
     }
   ],
   "cheatsheet": {

@@ -932,6 +932,299 @@
     renderHouseholdPanel();
   }
 
+  /* ---------------- 3초 단가 판독기 ---------------- */
+  // 각 품목의 기준 단가(1롤, 100ml, 1개...)와 방문자가 입력한 금액/수량을 같은 단위로
+  // 환산해 기준가 대비 비싼지 싼지 3단계로 판정합니다.
+  var VERDICT = {
+    good: { badge: '쟁임 추천', note: '' },
+    mid: { badge: '평타', note: '급할 때만' },
+    bad: { badge: '패스 권장', note: '' }
+  };
+
+  function readNumber(v, allowDecimal) {
+    var s = String(v == null ? '' : v).replace(/[,\s]/g, '');
+    s = allowDecimal ? s.replace(/[^0-9.]/g, '') : s.replace(/[^0-9]/g, '');
+    if (!s) return 0;
+    var n = Number(s);
+    return isFinite(n) ? n : 0;
+  }
+
+  function wonText2(n) {
+    var r = Math.round(n * 10) / 10;
+    return r.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '원';
+  }
+
+  function percentText(p) {
+    var a = Math.abs(p);
+    var r = a >= 10 ? Math.round(a) : a;
+    return r.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%';
+  }
+
+  function judgePrice(price, qty, item) {
+    var meta = item.unitMeta;
+    var per = meta.per || 1;
+    var mine = price / qty * per;
+    var base = item.refPriceNum / meta.refQty * per;
+    var gap = mine - base;
+    // 화면에 보이는 퍼센트와 배지가 어긋나지 않도록 같은 값(소수 한 자리)으로 판정합니다
+    var pct = base > 0 ? Math.round(gap / base * 1000) / 10 : 0;
+    return {
+      mine: mine,
+      base: base,
+      gap: gap,
+      pct: pct,
+      perLabel: meta.perLabel,
+      tone: gap <= 0 ? 'good' : (pct <= 15 ? 'mid' : 'bad')
+    };
+  }
+
+  function makeEl(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var readerSeq = 0;
+
+  function buildReader(host, opts) {
+    opts = opts || {};
+    var uid = 'reader' + (++readerSeq);
+    var all = state.data.items;
+    var lockedIds = opts.lockedIds || [];
+    var pool = opts.ids
+      ? all.filter(function (it) { return opts.ids.indexOf(it.id) !== -1; })
+      : all;
+
+    function itemById(id) {
+      for (var i = 0; i < all.length; i++) {
+        if (String(all[i].id) === String(id)) return all[i];
+      }
+      return null;
+    }
+
+    function isLocked(item) { return lockedIds.indexOf(item.id) !== -1; }
+
+    /* 품목 선택 */
+    var itemField = makeEl('div', 'reader-field');
+    var itemLabel = makeEl('label', 'reader-label', '품목');
+    itemLabel.setAttribute('for', uid + '-item');
+    var selWrap = makeEl('div', 'reader-select');
+    var sel = document.createElement('select');
+    sel.id = uid + '-item';
+
+    function addGroup(label, list) {
+      if (!list.length) return;
+      var g = document.createElement('optgroup');
+      g.label = label;
+      list.forEach(function (it) {
+        var o = document.createElement('option');
+        o.value = String(it.id);
+        o.textContent = (isLocked(it) ? '🔒 ' : '') + it.name;
+        g.appendChild(o);
+      });
+      sel.appendChild(g);
+    }
+
+    if (lockedIds.length) {
+      addGroup('미리 써보기', pool.filter(function (it) { return !isLocked(it); }));
+      addGroup('잠긴 품목', pool.filter(isLocked));
+    } else {
+      (state.data.categories || []).forEach(function (cat) {
+        if (cat.id === 'all') return;
+        addGroup(cat.label, pool.filter(function (it) { return it.category === cat.id; }));
+      });
+    }
+
+    selWrap.appendChild(sel);
+    itemField.appendChild(itemLabel);
+    itemField.appendChild(selWrap);
+
+    /* 금액, 수량 */
+    var pair = makeEl('div', 'reader-pair');
+
+    var priceField = makeEl('div', 'reader-field');
+    var priceLabel = makeEl('label', 'reader-label', '총 결제 금액 (원)');
+    priceLabel.setAttribute('for', uid + '-price');
+    var priceInput = document.createElement('input');
+    priceInput.id = uid + '-price';
+    priceInput.type = 'text';
+    priceInput.inputMode = 'numeric';
+    priceInput.autocomplete = 'off';
+    priceInput.placeholder = '예: 9,800';
+    priceField.appendChild(priceLabel);
+    priceField.appendChild(priceInput);
+
+    var qtyField = makeEl('div', 'reader-field');
+    var qtyLabel = makeEl('label', 'reader-label', '총 수량');
+    qtyLabel.setAttribute('for', uid + '-qty');
+    var qtyInput = document.createElement('input');
+    qtyInput.id = uid + '-qty';
+    qtyInput.type = 'text';
+    qtyInput.inputMode = 'decimal';
+    qtyInput.autocomplete = 'off';
+    qtyInput.placeholder = '예: 24';
+    qtyField.appendChild(qtyLabel);
+    qtyField.appendChild(qtyInput);
+
+    pair.appendChild(priceField);
+    pair.appendChild(qtyField);
+
+    /* 잠금 안내 */
+    var lock = makeEl('div', 'reader-lock');
+    var lockText = makeEl('p', 'reader-lock-text', '🔒 비밀번호를 넣으면 18품목을 모두 계산할 수 있습니다');
+    var lockRow = makeEl('div', 'reader-lock-row');
+    var lockInputBtn = makeEl('button', 'btn btn-plain', '비밀번호 입력');
+    lockInputBtn.type = 'button';
+    lockInputBtn.addEventListener('click', function () {
+      var input = $('passInput');
+      if (!input) return;
+      try { input.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { input.scrollIntoView(); }
+      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    });
+    var lockKakao = makeEl('a', 'btn btn-kakao', '카톡방 바로 입장');
+    lockKakao.href = state.data.links.kakao;
+    lockKakao.target = '_blank';
+    lockKakao.rel = 'noopener';
+    lockRow.appendChild(lockInputBtn);
+    lockRow.appendChild(lockKakao);
+    lock.appendChild(lockText);
+    lock.appendChild(lockRow);
+
+    /* 결과 */
+    var result = makeEl('div', 'reader-result');
+    result.setAttribute('aria-live', 'polite');
+
+    var idle = makeEl('p', 'reader-idle', '금액과 수량을 넣으면 바로 판정합니다.');
+
+    var card = makeEl('div', 'verdict');
+    var head = makeEl('div', 'verdict-head');
+    var badge = makeEl('span', 'verdict-badge');
+    var note = makeEl('span', 'verdict-note');
+    head.appendChild(badge);
+    head.appendChild(note);
+
+    var nums = makeEl('div', 'verdict-nums');
+    var mineBox = makeEl('div', 'vn');
+    mineBox.setAttribute('data-role', 'mine');
+    var mineCap = makeEl('span', 'vn-cap', '내 단가');
+    var mineVal = makeEl('strong', 'vn-val');
+    var minePer = makeEl('span', 'vn-per');
+    mineBox.appendChild(mineCap);
+    mineBox.appendChild(mineVal);
+    mineBox.appendChild(minePer);
+
+    var baseBox = makeEl('div', 'vn');
+    baseBox.setAttribute('data-role', 'base');
+    var baseCap = makeEl('span', 'vn-cap', '기준 단가');
+    var baseVal = makeEl('strong', 'vn-val');
+    var basePer = makeEl('span', 'vn-per');
+    baseBox.appendChild(baseCap);
+    baseBox.appendChild(baseVal);
+    baseBox.appendChild(basePer);
+
+    nums.appendChild(mineBox);
+    nums.appendChild(baseBox);
+
+    var diffLine = makeEl('p', 'verdict-diff');
+
+    var cta = makeEl('div', 'verdict-cta');
+    var ctaText = makeEl('p', null, '기준가 이하 특가는 알림방에 올라옵니다');
+    var ctaBtn = makeEl('a', 'btn btn-kakao btn-block', '카톡방 바로 입장');
+    ctaBtn.href = state.data.links.kakao;
+    ctaBtn.target = '_blank';
+    ctaBtn.rel = 'noopener';
+    cta.appendChild(ctaText);
+    cta.appendChild(ctaBtn);
+
+    card.appendChild(head);
+    card.appendChild(nums);
+    card.appendChild(diffLine);
+    card.appendChild(cta);
+    result.appendChild(idle);
+    result.appendChild(card);
+
+    host.appendChild(itemField);
+    host.appendChild(pair);
+    host.appendChild(lock);
+    host.appendChild(result);
+
+    /* 동작 */
+    var current = null;
+
+    function showVerdict(r) {
+      var v = VERDICT[r.tone];
+      card.setAttribute('data-tone', r.tone);
+      badge.textContent = v.badge;
+      note.textContent = v.note;
+      note.hidden = !v.note;
+      mineVal.textContent = wonText2(r.mine);
+      baseVal.textContent = wonText2(r.base);
+      minePer.textContent = r.perLabel;
+      basePer.textContent = r.perLabel;
+      diffLine.textContent = '기준가보다 ' + wonText2(Math.abs(r.gap)) +
+        ' (' + percentText(r.pct) + ') ' + (r.gap <= 0 ? '낮음' : '높음');
+      cta.hidden = r.tone !== 'bad';
+    }
+
+    function paint() {
+      if (!current) return;
+      var meta = current.unitMeta;
+      var locked = isLocked(current);
+
+      pair.hidden = locked;
+      lock.hidden = !locked;
+      result.hidden = locked;
+      if (locked) return;
+
+      qtyLabel.textContent = '총 수량 (' + meta.unit + ')';
+      priceInput.placeholder = meta.pricePlaceholder || '예: 9,800';
+      qtyInput.placeholder = meta.qtyPlaceholder || '예: 24';
+
+      var price = readNumber(priceInput.value, false);
+      var qty = readNumber(qtyInput.value, true);
+      if (!price || !qty) {
+        idle.hidden = false;
+        card.hidden = true;
+        return;
+      }
+      idle.hidden = true;
+      card.hidden = false;
+      showVerdict(judgePrice(price, qty, current));
+    }
+
+    function choose() {
+      current = itemById(sel.value);
+      priceInput.value = '';
+      qtyInput.value = '';
+      paint();
+    }
+
+    sel.addEventListener('change', choose);
+    priceInput.addEventListener('input', paint);
+    qtyInput.addEventListener('input', paint);
+
+    current = pool[0] || null;
+    if (current) sel.value = String(current.id);
+    paint();
+  }
+
+  function initReaders() {
+    var board = $('readerBoard');
+    if (board && !board.getAttribute('data-ready')) {
+      buildReader(board, {});
+      board.setAttribute('data-ready', '1');
+    }
+    var gate = $('readerGate');
+    if (gate && !gate.getAttribute('data-ready')) {
+      var ids = state.data.items.map(function (it) { return it.id; });
+      var open = [1, 2];
+      var locked = ids.filter(function (id) { return open.indexOf(id) === -1; });
+      buildReader(gate, { ids: ids, lockedIds: locked });
+      gate.setAttribute('data-ready', '1');
+    }
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     loadData().then(function (data) {
@@ -944,6 +1237,7 @@
       renderCheatsheet();
       renderHouseholdTabs();
       renderDeals();
+      initReaders();
 
       if (alreadyUnlocked()) {
         unlockUI();
