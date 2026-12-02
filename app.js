@@ -955,9 +955,10 @@
   }
 
   function percentText(p) {
+    // 10%를 넘어가도 소수 한 자리를 남겨
+    // 15.4%인데 평타로 보이는 일이 없게 합니다
     var a = Math.abs(p);
-    var r = a >= 10 ? Math.round(a) : a;
-    return r.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%';
+    return a.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%';
   }
 
   function judgePrice(price, qty, item) {
@@ -1162,8 +1163,10 @@
       baseVal.textContent = wonText2(r.base);
       minePer.textContent = r.perLabel;
       basePer.textContent = r.perLabel;
-      diffLine.textContent = '기준가보다 ' + wonText2(Math.abs(r.gap)) +
-        ' (' + percentText(r.pct) + ') ' + (r.gap <= 0 ? '낮음' : '높음');
+      diffLine.textContent = Math.round(Math.abs(r.gap) * 10) === 0
+        ? '기준가와 같음'
+        : '기준가보다 ' + wonText2(Math.abs(r.gap)) +
+          ' (' + percentText(r.pct) + ') ' + (r.gap <= 0 ? '낮음' : '높음');
       cta.hidden = r.tone !== 'bad';
     }
 
