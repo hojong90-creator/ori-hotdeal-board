@@ -121,11 +121,11 @@
     $('gateKakao').textContent = d.links.kakaoLabel;
     $('footKakao').href = d.links.kakao;
     $('footKakao').textContent = d.links.kakaoLabel;
-    $('heroKicker').textContent = d.site.title + ' 시즌 ' + d.site.season;
+    $('heroKicker').textContent = d.site.title;
     $('heroSub').innerHTML = '생필품 ' + n + '품목, 생활가전 ' + apN + '품목 ' +
       '<span class="hero-date">기준일 ' + esc(d.site.updated) + '</span>';
     $('disclaimer').textContent = d.footer.disclaimer;
-    $('footBrand').textContent = d.site.title + ' 시즌 ' + d.site.season;
+    $('footBrand').textContent = d.site.title;
     document.title = d.site.subtitle + ' | ' + d.site.title;
 
     var mc = 'assets/ori-mascot.png';
@@ -392,7 +392,7 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FF6B00';
     ctx.font = '800 19px ' + FONT;
-    ctx.fillText('오리아빠 초특가 알림방 시즌 ' + d.site.season, pad, 48);
+    ctx.fillText('오리아빠 초특가 알림방', pad, 48);
 
     ctx.fillStyle = '#0F172A';
     var titleSize = fitText(ctx, '생필품 최저가 기준표', W - pad * 2 - 190, 48, '800', FONT);
