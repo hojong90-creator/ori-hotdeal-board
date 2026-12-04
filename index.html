@@ -48,6 +48,21 @@
       <a class="btn btn-kakao btn-block" id="gateKakao" href="https://open.kakao.com/o/pa3iv4Ki" target="_blank" rel="noopener">카톡방 바로 입장하기</a>
     </div>
 
+    <!-- 오늘의 세일 타이밍: 2곳만 미리 보여주고 나머지는 잠금 -->
+    <div class="reader signals-gate" id="signalsGate">
+      <p class="reader-kicker" id="signalsGateKicker">오늘의 세일 타이밍</p>
+      <p class="signals-gate-title" id="signalsGateTitle">지금 사도 되는 날</p>
+      <p class="signals-gate-date" id="signalsGateDate"></p>
+      <div class="sig-group" id="signalsGateList"></div>
+      <div class="signals-lock">
+        <p class="signals-lock-text" id="signalsGateLock"></p>
+        <div class="signals-lock-row">
+          <button class="btn btn-plain" id="signalsGateUnlock" type="button">비밀번호 입력</button>
+          <a class="btn btn-kakao" id="signalsGateKakao" href="https://open.kakao.com/o/pa3iv4Ki" target="_blank" rel="noopener">카톡방 바로 입장</a>
+        </div>
+      </div>
+    </div>
+
     <!-- 미리 써보기: 대표 2품목만 계산, 나머지는 잠금 -->
     <div class="reader reader-gate" id="readerGate">
       <p class="reader-kicker">미리 써보기 (2품목)</p>
@@ -69,6 +84,15 @@
       <div class="hero-art">
         <img id="heroMascot" src="assets/ori-mascot.png" width="480" height="732" alt="장바구니를 든 오리아빠 캐릭터" draggable="false">
       </div>
+    </section>
+
+    <section class="section" aria-labelledby="signalsTitle">
+      <div class="section-head">
+        <p class="section-kicker" id="signalsKicker"></p>
+        <h2 class="section-title" id="signalsTitle"></h2>
+        <p class="section-note" id="signalsNote"></p>
+      </div>
+      <div class="group" id="signalsList"></div>
     </section>
 
     <section class="section" aria-labelledby="trustTitle">

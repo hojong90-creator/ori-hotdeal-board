@@ -29,6 +29,73 @@
       }
     ]
   },
+  "signals": {
+    "kicker": "오늘의 세일 타이밍",
+    "title": "지금 사도 되는 날",
+    "titleWait": "며칠만 기다리세요",
+    "soonDays": 5,
+    "badges": {
+      "green": "지금 구매",
+      "red": "잠깐 대기",
+      "amber": "상시"
+    },
+    "items": [
+      {
+        "id": "gmarket",
+        "name": "G마켓",
+        "tag": "생필품과 주방",
+        "windows": [
+          { "label": "월첫세일", "from": 1, "to": 5 }
+        ],
+        "dates": [
+          { "label": "월첫세일", "from": "2026-12-01", "to": "2026-12-04" }
+        ]
+      },
+      {
+        "id": "11st",
+        "name": "11번가",
+        "tag": "생활가전",
+        "windows": [
+          { "label": "월간 십일절", "from": 1, "to": 11 }
+        ]
+      },
+      {
+        "id": "oliveyoung",
+        "name": "올리브영",
+        "tag": "치약과 칫솔",
+        "windows": [
+          { "label": "올영세일", "months": [3, 6, 9, 12], "from": 1, "to": 7 },
+          { "label": "올리브 데이", "from": 25, "to": 27 }
+        ],
+        "dates": [
+          { "label": "올영세일", "from": "2026-11-29", "to": "2026-12-05" }
+        ]
+      },
+      {
+        "id": "coupang",
+        "name": "쿠팡",
+        "tag": "기저귀와 식품",
+        "windows": [
+          { "label": "와우 멤버스데이", "months": [7, 11], "from": 1, "to": 7 }
+        ],
+        "dates": [
+          { "label": "와우 멤버스데이", "from": "2026-11-02", "to": "2026-11-08" }
+        ]
+      },
+      {
+        "id": "coupang-gold",
+        "name": "쿠팡 골드박스",
+        "tag": "생필품 전반",
+        "daily": { "label": "골드박스", "when": "매일 07시" }
+      },
+      {
+        "id": "toss",
+        "name": "토스쇼핑",
+        "tag": "식품과 생필품",
+        "daily": { "label": "하루특가", "when": "매일" }
+      }
+    ]
+  },
   "trust": {
     "title": "기준가는 이렇게 잡았습니다",
     "points": [

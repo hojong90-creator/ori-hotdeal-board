@@ -119,6 +119,7 @@
     $('gateHint').textContent = d.site.gateHint;
     $('gateKakao').href = d.links.kakao;
     $('gateKakao').textContent = d.links.kakaoLabel;
+    if ($('signalsGateKakao')) $('signalsGateKakao').href = d.links.kakao;
     $('footKakao').href = d.links.kakao;
     $('footKakao').textContent = d.links.kakaoLabel;
     $('heroKicker').textContent = d.site.title;
@@ -1077,12 +1078,7 @@
     var lockRow = makeEl('div', 'reader-lock-row');
     var lockInputBtn = makeEl('button', 'btn btn-plain', '비밀번호 입력');
     lockInputBtn.type = 'button';
-    lockInputBtn.addEventListener('click', function () {
-      var input = $('passInput');
-      if (!input) return;
-      try { input.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { input.scrollIntoView(); }
-      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
-    });
+    lockInputBtn.addEventListener('click', focusPassInput);
     var lockKakao = makeEl('a', 'btn btn-kakao', '카톡방 바로 입장');
     lockKakao.href = state.data.links.kakao;
     lockKakao.target = '_blank';
@@ -1228,6 +1224,175 @@
     }
   }
 
+  /* ---------------- 세일 타이밍 신호등 ---------------- */
+  function todayKst() {
+    var now = new Date();
+    var out = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(now);
+      parts.forEach(function (p) {
+        if (p.type === 'year') out.y = Number(p.value);
+        if (p.type === 'month') out.m = Number(p.value);
+        if (p.type === 'day') out.d = Number(p.value);
+      });
+    } catch (e) { /* 시간대를 못 읽는 기기는 기기 날짜를 씁니다 */ }
+    return out;
+  }
+
+  function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function isoDayNum(s) { var p = String(s).split('-'); return dayNum(Number(p[0]), Number(p[1]), Number(p[2])); }
+
+  function dayLabel(n) {
+    var dt = new Date(n * 86400000);
+    return (dt.getUTCMonth() + 1) + '.' + dt.getUTCDate();
+  }
+
+  function monthSeq(y, m, back, fwd) {
+    var base = y * 12 + (m - 1) - back;
+    var out = [];
+    for (var i = 0; i <= back + fwd; i++) {
+      var t = base + i;
+      out.push({ y: Math.floor(t / 12), m: (t % 12) + 1 });
+    }
+    return out;
+  }
+
+  /* 오늘 기준으로 몰마다 신호를 계산합니다. 세일 날짜는 전부 data.json 에서 옵니다. */
+  function computeSignals(cfg) {
+    var soonDays = Number(cfg.soonDays) || 5;
+    var today = todayKst();
+    var t = dayNum(today.y, today.m, today.d);
+    var months = monthSeq(today.y, today.m, 1, 13);
+
+    var rows = (cfg.items || []).map(function (item) {
+      if (item.daily && item.daily.label) {
+        return {
+          name: item.name, tone: 'amber', pill: '상시', rank: 2, due: 0,
+          sub: (item.daily.when ? item.daily.when + ' ' : '') + item.daily.label + ', ' + item.tag
+        };
+      }
+
+      var exacts = (item.dates || []).map(function (w) {
+        return { label: w.label, start: isoDayNum(w.from), end: isoDayNum(w.to) };
+      });
+
+      var recurring = [];
+      (item.windows || []).forEach(function (w) {
+        months.forEach(function (mm) {
+          if (w.months && w.months.indexOf(mm.m) === -1) return;
+          recurring.push({
+            label: w.label,
+            start: dayNum(mm.y, mm.m, w.from),
+            end: dayNum(mm.y, mm.m, w.to)
+          });
+        });
+      });
+
+      // 이미 정확한 날짜가 있는 달은 정기 일정을 버립니다
+      var list = exacts.concat(recurring.filter(function (r) {
+        return !exacts.some(function (x) { return r.start <= x.end && x.start <= r.end; });
+      })).filter(function (w) { return w.end >= t; });
+
+      var active = list.filter(function (w) { return w.start <= t; })
+        .sort(function (a, b) { return b.end - a.end; })[0];
+      if (active) {
+        var left = active.end - t;
+        return {
+          name: item.name, tone: 'green', pill: left === 0 ? '오늘' : 'D-' + left,
+          rank: 1, due: left,
+          sub: active.label + (left === 0 ? ' 마지막 날' : ' 진행 중') + ', ' + item.tag
+        };
+      }
+
+      var next = list.filter(function (w) { return w.start > t; })
+        .sort(function (a, b) { return a.start - b.start; })[0];
+      if (next) {
+        var gap = next.start - t;
+        if (gap <= soonDays) {
+          return {
+            name: item.name, tone: 'red', pill: 'D-' + gap, rank: 0, due: gap,
+            sub: next.label + ' 시작, ' + item.tag
+          };
+        }
+        return {
+          name: item.name, tone: 'amber', pill: '상시', rank: 2, due: gap,
+          sub: '다음 세일 ' + dayLabel(next.start) + ', ' + item.tag
+        };
+      }
+
+      return {
+        name: item.name, tone: 'amber', pill: '상시', rank: 2, due: 9999,
+        sub: '가까운 세일 없음, ' + item.tag
+      };
+    });
+
+    // 기다릴 곳 먼저, 그다음 마감이 급한 곳 순서
+    rows.sort(function (a, b) {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      return a.due - b.due;
+    });
+
+    return { rows: rows, today: today };
+  }
+
+  function signalBadge(cfg, tone) {
+    var b = cfg.badges || {};
+    if (b[tone]) return b[tone];
+    return tone === 'green' ? '지금 구매' : (tone === 'red' ? '잠깐 대기' : '상시');
+  }
+
+  function signalRowHtml(cfg, r) {
+    return '<div class="sig" data-tone="' + r.tone + '">' +
+      '<span class="sig-dot" aria-hidden="true"></span>' +
+      '<div class="sig-main">' +
+        '<p class="sig-top"><span class="sig-name">' + esc(r.name) + '</span>' +
+          '<span class="sig-badge">' + esc(signalBadge(cfg, r.tone)) + '</span></p>' +
+        '<p class="sig-sub">' + esc(r.sub) + '</p>' +
+      '</div>' +
+      '<span class="sig-dday">' + esc(r.pill) + '</span>' +
+      '</div>';
+  }
+
+  function renderSignals() {
+    var cfg = state.data.signals;
+    if (!cfg || !cfg.items) {
+      if ($('signalsGate')) $('signalsGate').hidden = true;
+      return;
+    }
+
+    var res = computeSignals(cfg);
+    var rows = res.rows;
+    var greens = rows.filter(function (r) { return r.tone === 'green'; }).length;
+    var reds = rows.filter(function (r) { return r.tone === 'red'; }).length;
+    var dateText = res.today.m + '.' + res.today.d;
+    var note = dateText + ' 기준, ' + (reds
+      ? '기다릴 곳 ' + reds + '곳'
+      : (greens ? '지금 구매 ' + greens + '곳' : '급할 때만 구매'));
+
+    var title = reds ? (cfg.titleWait || cfg.title) : cfg.title;
+
+    $('signalsKicker').textContent = cfg.kicker;
+    $('signalsTitle').textContent = title;
+    $('signalsNote').textContent = note;
+    $('signalsList').innerHTML = rows.map(function (r) { return signalRowHtml(cfg, r); }).join('');
+
+    var preview = rows.slice(0, 2);
+    $('signalsGateKicker').textContent = cfg.kicker;
+    $('signalsGateTitle').textContent = title;
+    $('signalsGateDate').textContent = note;
+    $('signalsGateList').innerHTML = preview.map(function (r) { return signalRowHtml(cfg, r); }).join('');
+    $('signalsGateLock').textContent = '🔒 나머지 ' + (rows.length - preview.length) + '곳 신호는 비밀번호를 넣으면 열립니다';
+  }
+
+  function focusPassInput() {
+    var input = $('passInput');
+    if (!input) return;
+    try { input.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { input.scrollIntoView(); }
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     loadData().then(function (data) {
@@ -1235,6 +1400,7 @@
       renderStatic();
       renderTrust();
       renderSchedule();
+      renderSignals();
       renderChips();
       renderItems();
       renderCheatsheet();
@@ -1270,6 +1436,7 @@
         renderItems();
       });
       $('saveImgBtn').addEventListener('click', saveImage);
+      $('signalsGateUnlock').addEventListener('click', focusPassInput);
       $('toggleItemsBtn').addEventListener('click', toggleTable);
       $('imgModalClose').addEventListener('click', closeImageModal);
       $('imgModalDim').addEventListener('click', closeImageModal);
