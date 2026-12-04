@@ -119,7 +119,6 @@
     $('gateHint').textContent = d.site.gateHint;
     $('gateKakao').href = d.links.kakao;
     $('gateKakao').textContent = d.links.kakaoLabel;
-    if ($('signalsGateKakao')) $('signalsGateKakao').href = d.links.kakao;
     $('footKakao').href = d.links.kakao;
     $('footKakao').textContent = d.links.kakaoLabel;
     $('heroKicker').textContent = d.site.title;
@@ -994,6 +993,7 @@
     var uid = 'reader' + (++readerSeq);
     var all = state.data.items;
     var lockedIds = opts.lockedIds || [];
+    var gatePreview = lockedIds.length > 0;
     var pool = opts.ids
       ? all.filter(function (it) { return opts.ids.indexOf(it.id) !== -1; })
       : all;
@@ -1079,12 +1079,7 @@
     var lockInputBtn = makeEl('button', 'btn btn-plain', '비밀번호 입력');
     lockInputBtn.type = 'button';
     lockInputBtn.addEventListener('click', focusPassInput);
-    var lockKakao = makeEl('a', 'btn btn-kakao', '카톡방 바로 입장');
-    lockKakao.href = state.data.links.kakao;
-    lockKakao.target = '_blank';
-    lockKakao.rel = 'noopener';
     lockRow.appendChild(lockInputBtn);
-    lockRow.appendChild(lockKakao);
     lock.appendChild(lockText);
     lock.appendChild(lockRow);
 
@@ -1163,7 +1158,7 @@
         ? '기준가와 같음'
         : '기준가보다 ' + wonText2(Math.abs(r.gap)) +
           ' (' + percentText(r.pct) + ') ' + (r.gap <= 0 ? '낮음' : '높음');
-      cta.hidden = r.tone !== 'bad';
+      cta.hidden = r.tone !== 'bad' || gatePreview;
     }
 
     function paint() {
