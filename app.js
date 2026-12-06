@@ -1520,8 +1520,14 @@
       box.appendChild(row);
 
       sel.addEventListener('change', function () {
-        model[typeKey] = sel.value;
-        val.placeholder = sel.value === 'amount' ? '예: 3,000' : '예: 20';
+        // 단위를 바꾸면 앞서 넣은 숫자는 다른 뜻이 되므로 비웁니다
+        var next = sel.value === 'amount' ? 'amount' : 'percent';
+        if (next !== model[typeKey]) {
+          model[typeKey] = next;
+          model[valueKey] = 0;
+          val.value = '';
+        }
+        val.placeholder = next === 'amount' ? '예: 3,000' : '예: 20';
         clearPressed();
         paint();
       });
