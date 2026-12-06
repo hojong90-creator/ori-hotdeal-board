@@ -96,6 +96,84 @@
       }
     ]
   },
+  "bait": {
+    "kicker": "결제 전 확인",
+    "title": "진짜 체감가 판독기",
+    "note": "쿠폰과 카드 할인, 배송비, 적립까지 넣으면 통장에서 빠지는 돈으로 다시 계산합니다",
+    "gateKicker": "미리 써보기 (낚시 2건)",
+    "gateTitle": "진짜 체감가 판독기",
+    "gateLead": "광고에 적힌 70%와 통장에서 빠지는 60%는 다릅니다. 흔한 낚시 두 가지만 눌러 보세요.",
+    "gateLock": "내 장바구니도 계산하려면 비밀번호가 필요합니다",
+    "gate": [
+      {
+        "label": "중복 할인 착시",
+        "note": "50,000원, 50% + 추가 20%",
+        "price": 50000,
+        "couponType": "percent",
+        "couponValue": 50,
+        "couponCap": 0,
+        "cardType": "percent",
+        "cardValue": 20,
+        "cardCap": 0,
+        "point": 0,
+        "ship": 0
+      },
+      {
+        "label": "최대 한도 제한 착시",
+        "note": "39,900원, 쿠폰 최대 3,000원, 카드 최대 2,000원, 배송비 3,000원",
+        "price": 39900,
+        "couponType": "percent",
+        "couponValue": 20,
+        "couponCap": 3000,
+        "cardType": "percent",
+        "cardValue": 15,
+        "cardCap": 2000,
+        "point": 0,
+        "ship": 3000
+      }
+    ],
+    "board": [
+      {
+        "label": "한도 제한형",
+        "note": "쿠폰 20% 최대 3,000원, 카드 15% 최대 2,000원",
+        "price": 39900,
+        "couponType": "percent",
+        "couponValue": 20,
+        "couponCap": 3000,
+        "cardType": "percent",
+        "cardValue": 15,
+        "cardCap": 2000,
+        "point": 0,
+        "ship": 3000
+      },
+      {
+        "label": "포인트 적립형",
+        "note": "쿠폰 3,000원, 카드 5% 최대 1,000원, 적립 5,000원",
+        "price": 29900,
+        "couponType": "amount",
+        "couponValue": 3000,
+        "couponCap": 0,
+        "cardType": "percent",
+        "cardValue": 5,
+        "cardCap": 1000,
+        "point": 5000,
+        "ship": 0
+      },
+      {
+        "label": "무료배송 낚시형",
+        "note": "쿠폰 2,000원, 배송비 3,000원",
+        "price": 12900,
+        "couponType": "amount",
+        "couponValue": 2000,
+        "couponCap": 0,
+        "cardType": "percent",
+        "cardValue": 0,
+        "cardCap": 0,
+        "point": 0,
+        "ship": 3000
+      }
+    ]
+  },
   "trust": {
     "title": "기준가는 이렇게 잡았습니다",
     "points": [

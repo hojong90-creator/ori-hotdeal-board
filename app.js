@@ -1219,6 +1219,456 @@
     }
   }
 
+  /* ---------------- 진짜 체감가 판독기 ---------------- */
+  // 광고의 "50% + 추가 20%"는 더해서 70%처럼 보이지만 한 번씩 차례로 적용하면 60%이고,
+  // 쿠폰과 카드에 최대 한도가 걸리면 35%가 5%로 줄어듭니다.
+  // 한도를 차례로 적용하고 배송비와 적립까지 반영해 통장에서 나가는 돈으로 다시 계산합니다.
+  var BAIT_FALLBACK = [
+    {
+      label: '중복 할인 착시', note: '50,000원, 50% + 추가 20%', price: 50000,
+      couponType: 'percent', couponValue: 50, couponCap: 0,
+      cardType: 'percent', cardValue: 20, cardCap: 0, point: 0, ship: 0
+    },
+    {
+      label: '최대 한도 제한 착시', note: '39,900원, 쿠폰 최대 3,000원, 카드 최대 2,000원, 배송비 3,000원', price: 39900,
+      couponType: 'percent', couponValue: 20, couponCap: 3000,
+      cardType: 'percent', cardValue: 15, cardCap: 2000, point: 0, ship: 3000
+    }
+  ];
+
+  var BAIT_SAY = {
+    cap: { tone: 'bad', badge: '한도 걸림 낚시 주의' },
+    over: { tone: 'bad', badge: '배송비로 더 비쌈' },
+    point: { tone: 'mid', badge: '체감가 착시 주의' },
+    ship: { tone: 'mid', badge: '배송비 주의' },
+    good: { tone: 'good', badge: '진짜 꿀딜' },
+    zero: { tone: 'mid', badge: '할인 없음' },
+    mid: { tone: 'mid', badge: '평타 할인' }
+  };
+
+  function baitPct(n) {
+    var r = Math.round(n * 10) / 10;
+    return r.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%';
+  }
+
+  function ppText(n) {
+    var r = Math.round(n * 10) / 10;
+    return r.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%p';
+  }
+
+  // 할인 하나를 적용합니다. cap 이 0이면 한도 없음입니다.
+  function baitCut(base, type, value, cap) {
+    var v = Math.max(0, Number(value) || 0);
+    var raw = type === 'amount' ? v : base * v / 100;
+    var amount = raw;
+    var capped = false;
+    if (cap > 0 && raw > cap) { amount = cap; capped = true; }
+    if (amount > base) amount = base;
+    return { amount: amount, capped: capped };
+  }
+
+  function computeBait(m) {
+    var price = Math.max(0, Number(m.price) || 0);
+    var ship = Math.max(0, Number(m.ship) || 0);
+    var point = Math.max(0, Number(m.point) || 0);
+    var couponCap = Math.max(0, Number(m.couponCap) || 0);
+    var cardCap = Math.max(0, Number(m.cardCap) || 0);
+
+    var coupon = baitCut(price, m.couponType, m.couponValue, couponCap);
+    // 카드 할인은 쿠폰을 뺀 금액에 적용합니다
+    var card = baitCut(Math.max(0, price - coupon.amount), m.cardType, m.cardValue, cardCap);
+
+    var pay = Math.max(0, price - coupon.amount - card.amount) + ship;
+    var net = Math.max(0, pay - point);
+
+    function adPart(type, value) {
+      var v = Math.max(0, Number(value) || 0);
+      return type === 'amount' ? (price > 0 ? v / price * 100 : 0) : v;
+    }
+    var adRate = adPart(m.couponType, m.couponValue) + adPart(m.cardType, m.cardValue);
+    var cashRate = price > 0 ? (price - pay) / price * 100 : 0;
+    var realRate = price > 0 ? (price - net) / price * 100 : 0;
+
+    return {
+      price: price, ship: ship, point: point,
+      couponCap: couponCap, cardCap: cardCap,
+      coupon: coupon, card: card,
+      pay: pay, net: net,
+      adRate: adRate, cashRate: cashRate, realRate: realRate
+    };
+  }
+
+  // 광고보다 실제가 얼마나 줄었는지로 낚시 종류를 고릅니다
+  function judgeBait(r) {
+    if ((r.coupon.capped || r.card.capped) && r.adRate - r.cashRate >= 3) return 'cap';
+    if (r.pay > r.price) return 'over';
+    if (r.point > 0 && r.realRate >= 25 && r.cashRate < 25) return 'point';
+    if (r.ship > 0 && r.adRate - r.cashRate >= 10) return 'ship';
+    if (r.realRate >= 25) return 'good';
+    if (r.realRate <= 0) return 'zero';
+    return 'mid';
+  }
+
+  var baitSeq = 0;
+
+  function buildBait(host, opts) {
+    opts = opts || {};
+    var cfg = state.data.bait || {};
+    var gate = !!opts.gate;
+    var uid = 'bait' + (++baitSeq);
+    var presets = (gate ? cfg.gate : cfg.board) || (gate ? BAIT_FALLBACK : []);
+
+    var model = {
+      price: 0,
+      couponType: 'percent', couponValue: 0, couponCap: 0,
+      cardType: 'percent', cardValue: 0, cardCap: 0,
+      point: 0, ship: 0
+    };
+
+    if (gate) {
+      var gk = host.querySelector('.reader-kicker');
+      var gt = host.querySelector('.reader-title');
+      var gl = host.querySelector('.bait-lead');
+      if (gk) gk.textContent = cfg.gateKicker || '미리 써보기 (낚시 2건)';
+      if (gt) gt.textContent = cfg.gateTitle || '진짜 체감가 판독기';
+      if (gl) {
+        gl.textContent = cfg.gateLead || '';
+        gl.hidden = !cfg.gateLead;
+      }
+    } else {
+      if ($('baitKicker')) $('baitKicker').textContent = cfg.kicker || '결제 전 확인';
+      if ($('baitTitle')) $('baitTitle').textContent = cfg.title || '진짜 체감가 판독기';
+      if ($('baitNote')) $('baitNote').textContent = cfg.note || '';
+    }
+
+    /* 결과 카드 */
+    var result = makeEl('div', 'bait-result');
+    result.setAttribute('aria-live', 'polite');
+    var idle = makeEl('p', 'reader-idle', gate
+      ? '예시를 누르면 바로 계산합니다.'
+      : '판매가와 할인 조건을 넣으면 통장에서 빠지는 돈으로 다시 계산합니다.');
+
+    var out = makeEl('div', 'bait-out');
+    out.hidden = true;
+
+    var head = makeEl('div', 'bait-head');
+    var badge = makeEl('span', 'bait-badge');
+    head.appendChild(badge);
+
+    function numCell(capText) {
+      var box = makeEl('div', 'bn');
+      var c = makeEl('span', 'bn-cap', capText);
+      var v = makeEl('strong', 'bn-val');
+      box.appendChild(c);
+      box.appendChild(v);
+      return { box: box, val: v };
+    }
+    var payCell = numCell('통장 출금액');
+    var netCell = numCell('적립 뺀 체감가');
+    var rateCell = numCell('실제 할인율');
+
+    var nums = makeEl('div', 'bait-nums');
+    nums.appendChild(payCell.box);
+    nums.appendChild(netCell.box);
+    nums.appendChild(rateCell.box);
+
+    var cmp = makeEl('p', 'bait-cmp');
+    var flags = makeEl('div', 'bait-flags');
+    var note = makeEl('p', 'bait-note');
+
+    out.appendChild(head);
+    out.appendChild(nums);
+    out.appendChild(cmp);
+    out.appendChild(flags);
+    out.appendChild(note);
+    result.appendChild(idle);
+    result.appendChild(out);
+
+    function paint() {
+      var r = computeBait(model);
+      if (!r.price) {
+        idle.hidden = false;
+        out.hidden = true;
+        return;
+      }
+      idle.hidden = true;
+      out.hidden = false;
+
+      var key = judgeBait(r);
+      var say = BAIT_SAY[key] || BAIT_SAY.mid;
+      out.setAttribute('data-tone', say.tone);
+      badge.textContent = say.badge;
+
+      payCell.val.textContent = wonText(r.pay);
+      netCell.val.textContent = wonText(r.net);
+      rateCell.val.textContent = baitPct(r.realRate);
+
+      var gap = r.adRate - r.realRate;
+      if (r.pay > r.price) {
+        cmp.textContent = '배송비까지 더하면 판매가보다 ' + wonText(r.pay - r.price) + ' 더 나갑니다.';
+      } else if (r.adRate > 0) {
+        cmp.textContent = '광고의 ' + baitPct(r.adRate) + ' 할인, 통장 기준으로는 ' + baitPct(r.realRate) + '입니다.';
+      } else if (r.ship > 0) {
+        cmp.textContent = '상품 할인 없이 배송비 ' + wonText(r.ship) + '만 붙은 금액입니다.';
+      } else {
+        cmp.textContent = '할인 조건이 없어 판매가 그대로 결제됩니다.';
+      }
+
+      var notes = {
+        cap: '광고대로면 ' + wonText(r.price * r.adRate / 100) + '이 빠져야 하는데, 한도 때문에 ' +
+          wonText(r.coupon.amount + r.card.amount) + '만 빠집니다.',
+        over: '받는 할인보다 배송비가 커서 판매가보다 더 냅니다.',
+        point: '적립 ' + wonText(r.point) + '은 결제 후에 쌓이는 돈이라 통장 출금액은 ' + wonText(r.pay) + '입니다.',
+        ship: '배송비 ' + wonText(r.ship) + '이 할인을 깎아 먹었습니다.',
+        good: gap >= 3
+          ? '광고보다 ' + ppText(gap) + ' 낮지만 실제로 ' + baitPct(r.realRate) + ' 내려갔습니다.'
+          : '한도에 걸리지 않고 실제로 ' + baitPct(r.realRate) + ' 내려갔습니다.',
+        zero: '광고에 적힌 할인이 통장에서는 빠지지 않았습니다.',
+        mid: '눈에 보이는 할인보다 실제로 빠지는 돈이 적습니다.'
+      };
+      var noteText = notes[key] || '';
+      note.textContent = noteText;
+      note.hidden = !noteText;
+
+      flags.innerHTML = '';
+      function flag(text) { flags.appendChild(makeEl('span', 'bait-flag', text)); }
+      if (r.coupon.capped) flag('쿠폰 최대 ' + wonText(r.couponCap) + '에서 잘림');
+      if (r.card.capped) flag('카드 최대 ' + wonText(r.cardCap) + '에서 잘림');
+      if (r.ship > 0) flag('배송비 ' + wonText(r.ship));
+      if (r.point > 0) flag('적립 ' + wonText(r.point));
+      flags.hidden = flags.children.length === 0;
+    }
+
+    /* 프리셋 */
+    var presetWrap = makeEl('div', 'bait-presets');
+    var presetBtns = [];
+
+    function clearPressed() {
+      presetBtns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    }
+
+    function moneyStr(n) {
+      var v = Number(n) || 0;
+      return v > 0 ? Math.round(v).toLocaleString('ko-KR') : '';
+    }
+
+    /* 입력 (게이트 안에서만) */
+    var form = null;
+    var priceInput = null;
+    var couponParts = null;
+    var cardParts = null;
+    var pointInput = null;
+    var shipInput = null;
+
+    function smallField(labelText, id, ph) {
+      var f = makeEl('div', 'reader-field');
+      var l = makeEl('label', 'reader-label', labelText);
+      l.setAttribute('for', id);
+      var i = document.createElement('input');
+      i.id = id;
+      i.type = 'text';
+      i.inputMode = 'numeric';
+      i.autocomplete = 'off';
+      i.placeholder = ph;
+      f.appendChild(l);
+      f.appendChild(i);
+      return { field: f, input: i };
+    }
+
+    function discBlock(idBase, labelText, typeKey, valueKey, capKey) {
+      var box = makeEl('div', 'bait-disc');
+      var headEl = makeEl('div', 'bait-disc-head');
+      var lab = makeEl('label', 'reader-label', labelText);
+      lab.setAttribute('for', idBase + '-val');
+      headEl.appendChild(lab);
+
+      var row = makeEl('div', 'bait-disc-row');
+      var selWrap = makeEl('div', 'reader-select bait-select');
+      var sel = document.createElement('select');
+      sel.id = idBase + '-type';
+      sel.setAttribute('aria-label', labelText + ' 단위');
+      [['percent', '%'], ['amount', '원']].forEach(function (o) {
+        var op = document.createElement('option');
+        op.value = o[0];
+        op.textContent = o[1];
+        sel.appendChild(op);
+      });
+      selWrap.appendChild(sel);
+
+      var val = document.createElement('input');
+      val.id = idBase + '-val';
+      val.type = 'text';
+      val.inputMode = 'decimal';
+      val.autocomplete = 'off';
+      val.placeholder = '예: 20';
+
+      var cap = document.createElement('input');
+      cap.id = idBase + '-cap';
+      cap.type = 'text';
+      cap.inputMode = 'numeric';
+      cap.autocomplete = 'off';
+      cap.placeholder = '한도 없음';
+      cap.setAttribute('aria-label', labelText + ' 최대 한도 (원)');
+
+      row.appendChild(selWrap);
+      row.appendChild(val);
+      row.appendChild(cap);
+      box.appendChild(headEl);
+      box.appendChild(row);
+
+      sel.addEventListener('change', function () {
+        model[typeKey] = sel.value;
+        val.placeholder = sel.value === 'amount' ? '예: 3,000' : '예: 20';
+        clearPressed();
+        paint();
+      });
+      val.addEventListener('input', function () {
+        model[valueKey] = readNumber(val.value, true);
+        clearPressed();
+        paint();
+      });
+      cap.addEventListener('input', function () {
+        model[capKey] = readNumber(cap.value, false);
+        clearPressed();
+        paint();
+      });
+
+      return { box: box, sel: sel, val: val, cap: cap };
+    }
+
+    function syncForm() {
+      priceInput.value = moneyStr(model.price);
+
+      couponParts.sel.value = model.couponType;
+      couponParts.val.value = model.couponValue ? String(model.couponValue) : '';
+      couponParts.val.placeholder = model.couponType === 'amount' ? '예: 3,000' : '예: 20';
+      couponParts.cap.value = moneyStr(model.couponCap);
+
+      cardParts.sel.value = model.cardType;
+      cardParts.val.value = model.cardValue ? String(model.cardValue) : '';
+      cardParts.val.placeholder = model.cardType === 'amount' ? '예: 3,000' : '예: 15';
+      cardParts.cap.value = moneyStr(model.cardCap);
+
+      pointInput.value = moneyStr(model.point);
+      shipInput.value = moneyStr(model.ship);
+    }
+
+    function applyPreset(p, btn) {
+      model.price = Number(p.price) || 0;
+      model.couponType = p.couponType === 'amount' ? 'amount' : 'percent';
+      model.couponValue = Number(p.couponValue) || 0;
+      model.couponCap = Number(p.couponCap) || 0;
+      model.cardType = p.cardType === 'amount' ? 'amount' : 'percent';
+      model.cardValue = Number(p.cardValue) || 0;
+      model.cardCap = Number(p.cardCap) || 0;
+      model.point = Number(p.point) || 0;
+      model.ship = Number(p.ship) || 0;
+      if (form) syncForm();
+      presetBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      paint();
+    }
+
+    presets.forEach(function (p) {
+      var b = makeEl('button', 'bait-preset');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.appendChild(makeEl('strong', null, p.label));
+      if (p.note) b.appendChild(makeEl('span', null, p.note));
+      b.addEventListener('click', function () { applyPreset(p, b); });
+      presetWrap.appendChild(b);
+      presetBtns.push(b);
+    });
+
+    if (!gate) {
+      form = makeEl('div', 'bait-form');
+
+      var priceField = makeEl('div', 'reader-field');
+      var priceLabel = makeEl('label', 'reader-label', '판매가 (원)');
+      priceLabel.setAttribute('for', uid + '-price');
+      priceInput = document.createElement('input');
+      priceInput.id = uid + '-price';
+      priceInput.type = 'text';
+      priceInput.inputMode = 'numeric';
+      priceInput.autocomplete = 'off';
+      priceInput.placeholder = '예: 39,900';
+      priceField.appendChild(priceLabel);
+      priceField.appendChild(priceInput);
+      priceInput.addEventListener('input', function () {
+        model.price = readNumber(priceInput.value, false);
+        clearPressed();
+        paint();
+      });
+
+      couponParts = discBlock(uid + '-coupon', '쿠폰 할인', 'couponType', 'couponValue', 'couponCap');
+      cardParts = discBlock(uid + '-card', '카드와 페이 할인', 'cardType', 'cardValue', 'cardCap');
+
+      var pair = makeEl('div', 'reader-pair');
+      var pointF = smallField('포인트 적립 (원)', uid + '-point', '예: 5,000');
+      var shipF = smallField('배송비 (원)', uid + '-ship', '예: 3,000');
+      pointInput = pointF.input;
+      shipInput = shipF.input;
+      pointInput.addEventListener('input', function () {
+        model.point = readNumber(pointInput.value, false);
+        clearPressed();
+        paint();
+      });
+      shipInput.addEventListener('input', function () {
+        model.ship = readNumber(shipInput.value, false);
+        clearPressed();
+        paint();
+      });
+      pair.appendChild(pointF.field);
+      pair.appendChild(shipF.field);
+
+      form.appendChild(priceField);
+      form.appendChild(couponParts.box);
+      form.appendChild(cardParts.box);
+      form.appendChild(pair);
+    }
+
+    if (gate) {
+      host.appendChild(presetWrap);
+      host.appendChild(result);
+
+      var lock = makeEl('div', 'bait-lock');
+      var lockText = makeEl('p', 'bait-lock-text', cfg.gateLock || '내 장바구니도 계산하려면 비밀번호가 필요합니다');
+      var lockRow = makeEl('div', 'bait-lock-row');
+      var lockBtn = makeEl('button', 'btn btn-plain', '비밀번호 입력');
+      lockBtn.type = 'button';
+      lockBtn.addEventListener('click', focusPassInput);
+      lockRow.appendChild(lockBtn);
+      lock.appendChild(lockText);
+      lock.appendChild(lockRow);
+      host.appendChild(lock);
+    } else {
+      if (presets.length) {
+        var quick = makeEl('div', 'bait-quick');
+        quick.appendChild(makeEl('p', 'bait-hint', '빠른 예시로 먼저 계산해 보세요'));
+        quick.appendChild(presetWrap);
+        host.appendChild(quick);
+      }
+      host.appendChild(form);
+      host.appendChild(result);
+      host.appendChild(makeEl('p', 'bait-hint', '최대 한도는 비워 두면 제한 없이 계산합니다.'));
+    }
+
+    if (gate && presets.length) applyPreset(presets[0], presetBtns[0]);
+    else paint();
+  }
+
+  function initBait() {
+    var board = $('baitBoard');
+    if (board && !board.getAttribute('data-ready')) {
+      buildBait(board, {});
+      board.setAttribute('data-ready', '1');
+    }
+    var gate = $('baitGate');
+    if (gate && !gate.getAttribute('data-ready')) {
+      buildBait(gate, { gate: true });
+      gate.setAttribute('data-ready', '1');
+    }
+  }
+
   /* ---------------- 세일 타이밍 신호등 ---------------- */
   function todayKst() {
     var now = new Date();
@@ -1402,6 +1852,7 @@
       renderHouseholdTabs();
       renderDeals();
       initReaders();
+      initBait();
 
       if (alreadyUnlocked()) {
         unlockUI();
