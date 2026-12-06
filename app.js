@@ -51,7 +51,6 @@
   function unlockUI() {
     $('gate').hidden = true;
     $('board').hidden = false;
-    $('lockBtn').hidden = false;
     window.scrollTo(0, 0);
   }
 
@@ -121,6 +120,8 @@
     $('gateKakao').textContent = d.links.kakaoLabel;
     $('footKakao').href = d.links.kakao;
     $('footKakao').textContent = d.links.kakaoLabel;
+    $('topKakao').href = d.links.kakao;
+    $('topKakao').textContent = d.links.kakaoLabel;
     $('heroKicker').textContent = d.site.title;
     $('heroSub').innerHTML = '생필품 ' + n + '품목, 생활가전 ' + apN + '품목 ' +
       '<span class="hero-date">기준일 ' + esc(d.site.updated) + '</span>';
@@ -1403,13 +1404,8 @@
       renderDeals();
       initReaders();
 
-      if (alreadyUnlocked()) {
-        unlockUI();
-      } else {
-        showGate();
-      }
-
-      $('gateForm').addEventListener('submit', handleSubmit);
+      /* 2026-12-07 퍼널 개편: 비밀번호 게이트를 열었습니다. 보드 전체가 바로 보입니다. */
+      unlockUI();
 
       var topBar = $('topBar');
       function syncTopBar() {
@@ -1420,18 +1416,11 @@
       window.addEventListener('scroll', syncTopBar, { passive: true });
       window.addEventListener('resize', syncTopBar);
       syncTopBar();
-      $('lockBtn').addEventListener('click', function () {
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        $('passInput').value = '';
-        $('gateError').textContent = '';
-        showGate(true);
-      });
       $('searchInput').addEventListener('input', function (ev) {
         state.query = ev.target.value;
         renderItems();
       });
       $('saveImgBtn').addEventListener('click', saveImage);
-      $('signalsGateUnlock').addEventListener('click', focusPassInput);
       $('toggleItemsBtn').addEventListener('click', toggleTable);
       $('imgModalClose').addEventListener('click', closeImageModal);
       $('imgModalDim').addEventListener('click', closeImageModal);

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F2F2F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="description" content="오리아빠 초특가 알림방 멤버 전용 생필품 최저가 기준표. 18품목 기준가와 오늘의 핫딜 시간표.">
+<meta name="description" content="오리아빠 초특가 알림방 생필품 최저가 기준표. 18품목 기준가와 오늘의 핫딜 시간표.">
 <title>생필품 최저가 기준표 | 오리아빠 초특가 알림방</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -24,8 +24,8 @@
   </div>
 </header>
 
-<!-- ① 공지 비밀번호 게이트 -->
-<section id="gate">
+<!-- ① 예전 공지 비밀번호 게이트 (2026-12-07 퍼널 개편으로 비활성화, 상시 숨김) -->
+<section id="gate" hidden>
   <div class="gate-inner">
     <div class="gate-card">
       <img class="gate-mascot" id="gateMascot" src="assets/ori-mascot.png" width="480" height="732" alt="장바구니를 든 오리아빠 캐릭터" draggable="false">
@@ -71,7 +71,7 @@
 </section>
 
 <!-- ② 보드 본문 -->
-<main id="board" hidden>
+<main id="board">
   <div class="wrap">
 
     <section class="hero">
@@ -84,6 +84,10 @@
         <img id="heroMascot" src="assets/ori-mascot.png" width="480" height="732" alt="장바구니를 든 오리아빠 캐릭터" draggable="false">
       </div>
     </section>
+
+    <div class="foot-links">
+      <a class="btn btn-kakao btn-block" id="topKakao" href="https://open.kakao.com/o/pa3iv4Ki" target="_blank" rel="noopener">카톡방 바로 입장하기</a>
+    </div>
 
     <section class="section" aria-labelledby="signalsTitle">
       <div class="section-head">
