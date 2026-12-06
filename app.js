@@ -1407,7 +1407,10 @@
       if (r.pay > r.price) {
         cmp.textContent = '배송비까지 더하면 판매가보다 ' + wonText(r.pay - r.price) + ' 더 나갑니다.';
       } else if (r.adRate > 0) {
-        cmp.textContent = '광고의 ' + baitPct(r.adRate) + ' 할인, 통장 기준으로는 ' + baitPct(r.realRate) + '입니다.';
+        cmp.textContent = r.point > 0
+          ? '광고의 ' + baitPct(r.adRate) + ' 할인, 적립을 빼면 ' + baitPct(r.realRate) +
+            '인데 통장에서는 ' + baitPct(r.cashRate) + '만 빠집니다.'
+          : '광고의 ' + baitPct(r.adRate) + ' 할인, 통장 기준으로는 ' + baitPct(r.cashRate) + '입니다.';
       } else if (r.ship > 0) {
         cmp.textContent = '상품 할인 없이 배송비 ' + wonText(r.ship) + '만 붙은 금액입니다.';
       } else {
@@ -1536,16 +1539,22 @@
       return { box: box, sel: sel, val: val, cap: cap };
     }
 
+    function discValue(v, type) {
+      var n = Number(v) || 0;
+      if (!n) return '';
+      return type === 'amount' ? Math.round(n).toLocaleString('ko-KR') : String(n);
+    }
+
     function syncForm() {
       priceInput.value = moneyStr(model.price);
 
       couponParts.sel.value = model.couponType;
-      couponParts.val.value = model.couponValue ? String(model.couponValue) : '';
+      couponParts.val.value = discValue(model.couponValue, model.couponType);
       couponParts.val.placeholder = model.couponType === 'amount' ? '예: 3,000' : '예: 20';
       couponParts.cap.value = moneyStr(model.couponCap);
 
       cardParts.sel.value = model.cardType;
-      cardParts.val.value = model.cardValue ? String(model.cardValue) : '';
+      cardParts.val.value = discValue(model.cardValue, model.cardType);
       cardParts.val.placeholder = model.cardType === 'amount' ? '예: 3,000' : '예: 15';
       cardParts.cap.value = moneyStr(model.cardCap);
 
