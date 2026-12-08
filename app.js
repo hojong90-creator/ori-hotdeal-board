@@ -1430,7 +1430,7 @@
         if (ev.key === 'Escape') { ev.preventDefault(); closeImageModal(); }
         else if (ev.key === 'Tab') trapModalFocus(ev);
       });
-      setTableOpen(false);
+      setTableOpen(true);
     }).catch(function () {
       document.body.innerHTML =
         '<div style="padding:40px 22px;font-family:sans-serif;line-height:1.7">' +
